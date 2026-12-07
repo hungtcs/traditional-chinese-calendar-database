@@ -1,0 +1,52 @@
+name: Publish TypeScript SDK
+
+on:
+  push:
+    tags:
+      - "sdk/ts/v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck, test, and build TypeScript SDK
+        run: |
+          pnpm --filter traditional-chinese-calendar-database typecheck
+          pnpm --filter traditional-chinese-calendar-database test
+          pnpm --filter traditional-chinese-calendar-database build
+
+      - name: Publish to npm (OIDC Trusted Publishing)
+        working-directory: sdks/typescript
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#sdk/ts/v}"
+          node -e "
+            const fs = require('node:fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.version = process.argv[1];
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          " "$TAG_VERSION"
+
+          if [[ "$TAG_VERSION" == *-* ]]; then
+            npm publish --access public --provenance --tag next
+          else
+            npm publish --access public --provenance
+          fi
