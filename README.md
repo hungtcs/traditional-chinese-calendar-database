@@ -19,7 +19,8 @@ traditional-chinese-calendar-database/
 ├── spec/                     # 跨语言二进制格式规范（binary-format.md）与一致性测试向量（test-vectors.json）
 ├── tools/                    # TypeScript 数据处理 CLI（tccd: parse / encode / verify / vectors）
 ├── sdks/
-│   └── typescript/           # 零依赖通用 TypeScript/JavaScript SDK（tsdown 打包 ESM / CJS / IIFE）
+│   ├── typescript/           # 零依赖通用 TypeScript/JavaScript SDK（tsdown 打包 ESM / CJS / IIFE）
+│   └── c/                    # 零动态内存 C99 / C++17 SDK（桌面 CMake + Arduino / PlatformIO / ESP-IDF）
 └── apps/
     └── web/                  # 宣纸朱砂风万年历 Web App（React 19 + Vite 8 + Chakra UI v3）
 ```

@@ -1,0 +1,6 @@
+version: "1.0.0"
+description: "Zero-dependency 1.8KB Traditional Chinese Calendar (lunar & 24 solar terms, 1901-2100) C/C++ SDK"
+url: "https://github.com/hungtcs/traditional-chinese-calendar-database"
+repository: "https://github.com/hungtcs/traditional-chinese-calendar-database.git"
+dependencies:
+  idf: ">=4.4"
