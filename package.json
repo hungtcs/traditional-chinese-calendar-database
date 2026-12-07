@@ -33,6 +33,7 @@
     "parse": "tsx tools/src/cli.ts parse",
     "encode": "tsx tools/src/cli.ts encode",
     "verify": "tsx tools/src/cli.ts verify",
+    "build": "pnpm --filter traditional-chinese-calendar-database build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test"
   },

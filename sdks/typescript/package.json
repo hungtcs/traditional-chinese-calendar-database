@@ -1,8 +1,26 @@
 {
   "name": "traditional-chinese-calendar-database",
   "version": "0.0.2-1",
-  "description": "TypeScript/JavaScript SDK for querying Traditional Chinese calendar (lunar & solar terms) binary data.",
+  "description": "Zero-dependency TypeScript/JavaScript SDK for querying Traditional Chinese calendar (lunar & solar terms) TCCD binary data.",
   "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "author": "鸿则 <hungtcs@outlook.com>",
   "license": "MIT",
   "repository": {
@@ -17,8 +35,12 @@
     "lunar"
   ],
   "scripts": {
+    "build": "tsdown",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.8"
   }
 }

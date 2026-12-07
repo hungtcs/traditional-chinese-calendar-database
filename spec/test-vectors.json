@@ -1,0 +1,745 @@
+{
+  "schemaVersion": 1,
+  "binary": {
+    "path": "data/dist/calendar.bin",
+    "size": 1840,
+    "crc32": "0x6d632e51",
+    "startYear": 1901,
+    "endYear": 2100
+  },
+  "dates": [
+    {
+      "gregorian": {
+        "year": 1901,
+        "month": 1,
+        "day": 1
+      },
+      "date": "1901-01-01",
+      "weekday": 2,
+      "lunar": {
+        "year": 1900,
+        "month": 11,
+        "day": 11,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚子",
+      "zodiac": "鼠",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 1901,
+        "month": 1,
+        "day": 6
+      },
+      "date": "1901-01-06",
+      "weekday": 0,
+      "lunar": {
+        "year": 1900,
+        "month": 11,
+        "day": 16,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚子",
+      "zodiac": "鼠",
+      "solarTerm": 0
+    },
+    {
+      "gregorian": {
+        "year": 1901,
+        "month": 1,
+        "day": 19
+      },
+      "date": "1901-01-19",
+      "weekday": 6,
+      "lunar": {
+        "year": 1900,
+        "month": 11,
+        "day": 29,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚子",
+      "zodiac": "鼠",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 1901,
+        "month": 1,
+        "day": 20
+      },
+      "date": "1901-01-20",
+      "weekday": 0,
+      "lunar": {
+        "year": 1900,
+        "month": 12,
+        "day": 1,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚子",
+      "zodiac": "鼠",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 1901,
+        "month": 2,
+        "day": 18
+      },
+      "date": "1901-02-18",
+      "weekday": 1,
+      "lunar": {
+        "year": 1900,
+        "month": 12,
+        "day": 30,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚子",
+      "zodiac": "鼠",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 1901,
+        "month": 2,
+        "day": 19
+      },
+      "date": "1901-02-19",
+      "weekday": 2,
+      "lunar": {
+        "year": 1901,
+        "month": 1,
+        "day": 1,
+        "isLeapMonth": false
+      },
+      "stemBranch": "辛丑",
+      "zodiac": "牛",
+      "solarTerm": 3
+    },
+    {
+      "gregorian": {
+        "year": 1904,
+        "month": 2,
+        "day": 29
+      },
+      "date": "1904-02-29",
+      "weekday": 1,
+      "lunar": {
+        "year": 1904,
+        "month": 1,
+        "day": 14,
+        "isLeapMonth": false
+      },
+      "stemBranch": "甲辰",
+      "zodiac": "龍",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 1949,
+        "month": 10,
+        "day": 1
+      },
+      "date": "1949-10-01",
+      "weekday": 6,
+      "lunar": {
+        "year": 1949,
+        "month": 8,
+        "day": 10,
+        "isLeapMonth": false
+      },
+      "stemBranch": "己丑",
+      "zodiac": "牛",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 1966,
+        "month": 1,
+        "day": 21
+      },
+      "date": "1966-01-21",
+      "weekday": 5,
+      "lunar": {
+        "year": 1966,
+        "month": 1,
+        "day": 1,
+        "isLeapMonth": false
+      },
+      "stemBranch": "丙午",
+      "zodiac": "馬",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 1985,
+        "month": 2,
+        "day": 20
+      },
+      "date": "1985-02-20",
+      "weekday": 3,
+      "lunar": {
+        "year": 1985,
+        "month": 1,
+        "day": 1,
+        "isLeapMonth": false
+      },
+      "stemBranch": "乙丑",
+      "zodiac": "牛",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2000,
+        "month": 1,
+        "day": 1
+      },
+      "date": "2000-01-01",
+      "weekday": 6,
+      "lunar": {
+        "year": 1999,
+        "month": 11,
+        "day": 25,
+        "isLeapMonth": false
+      },
+      "stemBranch": "己卯",
+      "zodiac": "兔",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2000,
+        "month": 2,
+        "day": 29
+      },
+      "date": "2000-02-29",
+      "weekday": 2,
+      "lunar": {
+        "year": 2000,
+        "month": 1,
+        "day": 25,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚辰",
+      "zodiac": "龍",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2008,
+        "month": 8,
+        "day": 8
+      },
+      "date": "2008-08-08",
+      "weekday": 5,
+      "lunar": {
+        "year": 2008,
+        "month": 7,
+        "day": 8,
+        "isLeapMonth": false
+      },
+      "stemBranch": "戊子",
+      "zodiac": "鼠",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2020,
+        "month": 1,
+        "day": 25
+      },
+      "date": "2020-01-25",
+      "weekday": 6,
+      "lunar": {
+        "year": 2020,
+        "month": 1,
+        "day": 1,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚子",
+      "zodiac": "鼠",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2023,
+        "month": 3,
+        "day": 22
+      },
+      "date": "2023-03-22",
+      "weekday": 3,
+      "lunar": {
+        "year": 2023,
+        "month": 2,
+        "day": 1,
+        "isLeapMonth": true
+      },
+      "stemBranch": "癸卯",
+      "zodiac": "兔",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2024,
+        "month": 2,
+        "day": 29
+      },
+      "date": "2024-02-29",
+      "weekday": 4,
+      "lunar": {
+        "year": 2024,
+        "month": 1,
+        "day": 20,
+        "isLeapMonth": false
+      },
+      "stemBranch": "甲辰",
+      "zodiac": "龍",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2025,
+        "month": 1,
+        "day": 1
+      },
+      "date": "2025-01-01",
+      "weekday": 3,
+      "lunar": {
+        "year": 2024,
+        "month": 12,
+        "day": 2,
+        "isLeapMonth": false
+      },
+      "stemBranch": "甲辰",
+      "zodiac": "龍",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2025,
+        "month": 1,
+        "day": 5
+      },
+      "date": "2025-01-05",
+      "weekday": 0,
+      "lunar": {
+        "year": 2024,
+        "month": 12,
+        "day": 6,
+        "isLeapMonth": false
+      },
+      "stemBranch": "甲辰",
+      "zodiac": "龍",
+      "solarTerm": 0
+    },
+    {
+      "gregorian": {
+        "year": 2025,
+        "month": 1,
+        "day": 29
+      },
+      "date": "2025-01-29",
+      "weekday": 3,
+      "lunar": {
+        "year": 2025,
+        "month": 1,
+        "day": 1,
+        "isLeapMonth": false
+      },
+      "stemBranch": "乙巳",
+      "zodiac": "蛇",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2025,
+        "month": 7,
+        "day": 25
+      },
+      "date": "2025-07-25",
+      "weekday": 5,
+      "lunar": {
+        "year": 2025,
+        "month": 6,
+        "day": 1,
+        "isLeapMonth": true
+      },
+      "stemBranch": "乙巳",
+      "zodiac": "蛇",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2033,
+        "month": 12,
+        "day": 22
+      },
+      "date": "2033-12-22",
+      "weekday": 4,
+      "lunar": {
+        "year": 2033,
+        "month": 11,
+        "day": 1,
+        "isLeapMonth": true
+      },
+      "stemBranch": "癸丑",
+      "zodiac": "牛",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2034,
+        "month": 1,
+        "day": 1
+      },
+      "date": "2034-01-01",
+      "weekday": 0,
+      "lunar": {
+        "year": 2033,
+        "month": 11,
+        "day": 11,
+        "isLeapMonth": true
+      },
+      "stemBranch": "癸丑",
+      "zodiac": "牛",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2034,
+        "month": 1,
+        "day": 20
+      },
+      "date": "2034-01-20",
+      "weekday": 5,
+      "lunar": {
+        "year": 2033,
+        "month": 12,
+        "day": 1,
+        "isLeapMonth": false
+      },
+      "stemBranch": "癸丑",
+      "zodiac": "牛",
+      "solarTerm": 1
+    },
+    {
+      "gregorian": {
+        "year": 2051,
+        "month": 1,
+        "day": 1
+      },
+      "date": "2051-01-01",
+      "weekday": 0,
+      "lunar": {
+        "year": 2050,
+        "month": 11,
+        "day": 19,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚午",
+      "zodiac": "馬",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2051,
+        "month": 12,
+        "day": 31
+      },
+      "date": "2051-12-31",
+      "weekday": 0,
+      "lunar": {
+        "year": 2051,
+        "month": 11,
+        "day": 29,
+        "isLeapMonth": false
+      },
+      "stemBranch": "辛未",
+      "zodiac": "羊",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2058,
+        "month": 1,
+        "day": 24
+      },
+      "date": "2058-01-24",
+      "weekday": 4,
+      "lunar": {
+        "year": 2058,
+        "month": 1,
+        "day": 1,
+        "isLeapMonth": false
+      },
+      "stemBranch": "戊寅",
+      "zodiac": "虎",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2096,
+        "month": 2,
+        "day": 29
+      },
+      "date": "2096-02-29",
+      "weekday": 3,
+      "lunar": {
+        "year": 2096,
+        "month": 2,
+        "day": 6,
+        "isLeapMonth": false
+      },
+      "stemBranch": "丙辰",
+      "zodiac": "龍",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2100,
+        "month": 2,
+        "day": 8
+      },
+      "date": "2100-02-08",
+      "weekday": 1,
+      "lunar": {
+        "year": 2099,
+        "month": 12,
+        "day": 30,
+        "isLeapMonth": false
+      },
+      "stemBranch": "己未",
+      "zodiac": "羊",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2100,
+        "month": 2,
+        "day": 9
+      },
+      "date": "2100-02-09",
+      "weekday": 2,
+      "lunar": {
+        "year": 2100,
+        "month": 1,
+        "day": 1,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚申",
+      "zodiac": "猴",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2100,
+        "month": 12,
+        "day": 30
+      },
+      "date": "2100-12-30",
+      "weekday": 4,
+      "lunar": {
+        "year": 2100,
+        "month": 11,
+        "day": 30,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚申",
+      "zodiac": "猴",
+      "solarTerm": null
+    },
+    {
+      "gregorian": {
+        "year": 2100,
+        "month": 12,
+        "day": 31
+      },
+      "date": "2100-12-31",
+      "weekday": 5,
+      "lunar": {
+        "year": 2100,
+        "month": 12,
+        "day": 1,
+        "isLeapMonth": false
+      },
+      "stemBranch": "庚申",
+      "zodiac": "猴",
+      "solarTerm": null
+    }
+  ],
+  "solarTermsByYear": {
+    "1901": [
+      "1901-01-06",
+      "1901-01-21",
+      "1901-02-04",
+      "1901-02-19",
+      "1901-03-06",
+      "1901-03-21",
+      "1901-04-05",
+      "1901-04-21",
+      "1901-05-06",
+      "1901-05-22",
+      "1901-06-06",
+      "1901-06-22",
+      "1901-07-08",
+      "1901-07-23",
+      "1901-08-08",
+      "1901-08-24",
+      "1901-09-08",
+      "1901-09-24",
+      "1901-10-09",
+      "1901-10-24",
+      "1901-11-08",
+      "1901-11-23",
+      "1901-12-08",
+      "1901-12-22"
+    ],
+    "2025": [
+      "2025-01-05",
+      "2025-01-20",
+      "2025-02-03",
+      "2025-02-18",
+      "2025-03-05",
+      "2025-03-20",
+      "2025-04-04",
+      "2025-04-20",
+      "2025-05-05",
+      "2025-05-21",
+      "2025-06-05",
+      "2025-06-21",
+      "2025-07-07",
+      "2025-07-22",
+      "2025-08-07",
+      "2025-08-23",
+      "2025-09-07",
+      "2025-09-23",
+      "2025-10-08",
+      "2025-10-23",
+      "2025-11-07",
+      "2025-11-22",
+      "2025-12-07",
+      "2025-12-21"
+    ],
+    "2051": [
+      "2051-01-05",
+      "2051-01-20",
+      "2051-02-04",
+      "2051-02-19",
+      "2051-03-05",
+      "2051-03-20",
+      "2051-04-05",
+      "2051-04-20",
+      "2051-05-05",
+      "2051-05-21",
+      "2051-06-06",
+      "2051-06-21",
+      "2051-07-07",
+      "2051-07-23",
+      "2051-08-07",
+      "2051-08-23",
+      "2051-09-07",
+      "2051-09-23",
+      "2051-10-08",
+      "2051-10-23",
+      "2051-11-07",
+      "2051-11-22",
+      "2051-12-07",
+      "2051-12-22"
+    ],
+    "2100": [
+      "2100-01-05",
+      "2100-01-20",
+      "2100-02-04",
+      "2100-02-18",
+      "2100-03-05",
+      "2100-03-20",
+      "2100-04-05",
+      "2100-04-20",
+      "2100-05-05",
+      "2100-05-21",
+      "2100-06-05",
+      "2100-06-21",
+      "2100-07-07",
+      "2100-07-23",
+      "2100-08-07",
+      "2100-08-23",
+      "2100-09-07",
+      "2100-09-23",
+      "2100-10-08",
+      "2100-10-23",
+      "2100-11-07",
+      "2100-11-22",
+      "2100-12-07",
+      "2100-12-22"
+    ]
+  },
+  "invalidGregorianDates": [
+    {
+      "year": 1900,
+      "month": 12,
+      "day": 31,
+      "reason": "before startYear"
+    },
+    {
+      "year": 2101,
+      "month": 1,
+      "day": 1,
+      "reason": "after endYear"
+    },
+    {
+      "year": 2025,
+      "month": 2,
+      "day": 29,
+      "reason": "non-leap year Feb 29"
+    },
+    {
+      "year": 2100,
+      "month": 2,
+      "day": 29,
+      "reason": "century non-leap year Feb 29"
+    },
+    {
+      "year": 2025,
+      "month": 4,
+      "day": 31,
+      "reason": "April has 30 days"
+    }
+  ],
+  "invalidLunarDates": [
+    {
+      "year": 2025,
+      "month": 5,
+      "day": 1,
+      "isLeapMonth": true,
+      "reason": "2025 leap month is 6, not 5"
+    },
+    {
+      "year": 2025,
+      "month": 2,
+      "day": 30,
+      "isLeapMonth": false,
+      "reason": "2025 lunar month 2 has 29 days"
+    },
+    {
+      "year": 1900,
+      "month": 11,
+      "day": 10,
+      "isLeapMonth": false,
+      "reason": "before 1901-01-01 coverage"
+    },
+    {
+      "year": 2100,
+      "month": 12,
+      "day": 2,
+      "isLeapMonth": false,
+      "reason": "after 2100-12-31 coverage"
+    },
+    {
+      "year": 2025,
+      "month": 13,
+      "day": 1,
+      "isLeapMonth": false,
+      "reason": "month out of range"
+    }
+  ]
+}
