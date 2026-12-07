@@ -58,20 +58,36 @@ export const WEEKDAY_NAMES = [
   "星期六",
 ] as const;
 
-export const LUNAR_MONTH_NAMES = [
-  "正月",
-  "二月",
-  "三月",
-  "四月",
-  "五月",
-  "六月",
-  "七月",
-  "八月",
-  "九月",
-  "十月",
-  "十一月",
-  "十二月",
-] as const;
+export const LUNAR_MONTH_NAMES: Readonly<Record<Locale, readonly string[]>> = {
+  "zh-Hant": [
+    "正月",
+    "二月",
+    "三月",
+    "四月",
+    "五月",
+    "六月",
+    "七月",
+    "八月",
+    "九月",
+    "十月",
+    "冬月",
+    "臘月",
+  ],
+  "zh-Hans": [
+    "正月",
+    "二月",
+    "三月",
+    "四月",
+    "五月",
+    "六月",
+    "七月",
+    "八月",
+    "九月",
+    "十月",
+    "冬月",
+    "腊月",
+  ],
+};
 
 export const LUNAR_DAY_NAMES = [
   "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
@@ -110,6 +126,13 @@ export function getWeekdayName(weekday: Weekday): string {
   return WEEKDAY_NAMES[weekday]!;
 }
 
+export function getLunarMonthName(
+  month: number,
+  locale: Locale = "zh-Hant",
+): string {
+  return LUNAR_MONTH_NAMES[locale][month - 1]!;
+}
+
 export function formatLunarDate(
   lunar: LunarDate,
   locale: Locale = "zh-Hant",
@@ -119,7 +142,7 @@ export function formatLunarDate(
       ? "閏"
       : "闰"
     : "";
-  const monthName = LUNAR_MONTH_NAMES[lunar.month - 1]!;
+  const monthName = getLunarMonthName(lunar.month, locale);
   const dayName = LUNAR_DAY_NAMES[lunar.day - 1]!;
   return `${getStemBranch(lunar.year)}年${leapPrefix}${monthName}${dayName}`;
 }

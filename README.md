@@ -15,11 +15,13 @@ traditional-chinese-calendar-database/
 ├── data/
 │   ├── raw/                  # [只读] 香港天文台原始文本（1901.txt ~ 2100.txt）
 │   ├── intermediate/         # [解析器产物] 规范化中间数据（manifest.json / days.ndjson / lunar-years.json）
-│   └── dist/                 # [压缩器产物] 紧凑二进制数据库文件
-├── spec/                     # 跨语言二进制格式规范与一致性测试向量
-├── tools/                    # TypeScript 数据处理 CLI（tccd: parse / encode / verify）
-└── sdks/
-    └── typescript/           # TypeScript / JavaScript SDK（后续可扩展 Python / Go / Rust 等）
+│   └── dist/                 # [压缩器产物] 紧凑二进制数据库文件（calendar.bin，1,840 B）
+├── spec/                     # 跨语言二进制格式规范（binary-format.md）与一致性测试向量（test-vectors.json）
+├── tools/                    # TypeScript 数据处理 CLI（tccd: parse / encode / verify / vectors）
+├── sdks/
+│   └── typescript/           # 零依赖通用 TypeScript/JavaScript SDK（tsdown 打包 ESM / CJS / IIFE）
+└── apps/
+    └── web/                  # 宣纸朱砂风万年历 Web App（React 19 + Vite 8 + Chakra UI v3）
 ```
 
 ---
@@ -38,14 +40,54 @@ pnpm tccd --help
 # 解析全部 200 年原始数据到 data/intermediate/
 pnpm parse
 
-# 仅解析指定年份或范围
-pnpm parse --year 2025
-pnpm parse --year 1901-2100
+# 编码生成 1.8 KB 紧凑二进制 data/dist/calendar.bin（含全量往返校验）
+pnpm encode
 
-# 运行类型检查与数据完整性测试
+# 校验 raw == intermediate == binary 全部 73,049 天 100% 一致
+pnpm verify
+
+# 构建 TypeScript SDK（ESM / CJS / Browser IIFE）
+pnpm build
+
+# 启动或构建万年历 Web App（含实时 TCCD 二进制检查器）
+pnpm dev:web
+pnpm build:web
+
+# 运行全仓库类型检查与单元测试
 pnpm typecheck
 pnpm test
 ```
+
+---
+
+## TypeScript SDK 使用示例
+
+二进制文件 [data/dist/calendar.bin](data/dist/calendar.bin) 仅 **1,840 字节（1.8 KB）**，SDK 零运行时依赖、原地位运算 O(1) 查询，支持浏览器、Node.js、Deno、Bun 与 Edge Workers。
+
+```ts
+import {
+  CalendarDatabase,
+  formatLunarDate,
+  getSolarTermName,
+} from "traditional-chinese-calendar-database";
+
+// 浏览器端加载（或 Node 端使用 CalendarDatabase.fromBytes(fs.readFileSync(...))）
+const db = await CalendarDatabase.load("/calendar.bin");
+
+// 公历 -> 农历 & 节气
+const day = db.fromGregorian(2025, 7, 25);
+console.log(formatLunarDate(day.lunar, "zh-Hans")); // 乙巳年闰六月初一
+
+// 农历 -> 公历反查
+const back = db.fromLunar(2025, 6, 1, true);
+console.log(back.date); // 2025-07-25
+
+// 查询全年 24 节气
+const terms = db.getSolarTerms(2025);
+console.log(getSolarTermName(terms[0].index, "zh-Hans"), terms[0].date); // 小寒 2025-01-05
+```
+
+完整二进制协议详见 [spec/binary-format.md](spec/binary-format.md)，跨语言测试向量详见 [spec/test-vectors.json](spec/test-vectors.json)。
 
 ---
 

@@ -119,20 +119,36 @@ const WEEKDAY_NAMES = [
 	"星期五",
 	"星期六"
 ];
-const LUNAR_MONTH_NAMES = [
-	"正月",
-	"二月",
-	"三月",
-	"四月",
-	"五月",
-	"六月",
-	"七月",
-	"八月",
-	"九月",
-	"十月",
-	"十一月",
-	"十二月"
-];
+const LUNAR_MONTH_NAMES = {
+	"zh-Hant": [
+		"正月",
+		"二月",
+		"三月",
+		"四月",
+		"五月",
+		"六月",
+		"七月",
+		"八月",
+		"九月",
+		"十月",
+		"冬月",
+		"臘月"
+	],
+	"zh-Hans": [
+		"正月",
+		"二月",
+		"三月",
+		"四月",
+		"五月",
+		"六月",
+		"七月",
+		"八月",
+		"九月",
+		"十月",
+		"冬月",
+		"腊月"
+	]
+};
 const LUNAR_DAY_NAMES = [
 	"初一",
 	"初二",
@@ -185,9 +201,12 @@ function getSolarTermName(index, locale = "zh-Hant") {
 function getWeekdayName(weekday) {
 	return WEEKDAY_NAMES[weekday];
 }
+function getLunarMonthName(month, locale = "zh-Hant") {
+	return LUNAR_MONTH_NAMES[locale][month - 1];
+}
 function formatLunarDate(lunar, locale = "zh-Hant") {
 	const leapPrefix = lunar.isLeapMonth ? locale === "zh-Hant" ? "閏" : "闰" : "";
-	const monthName = LUNAR_MONTH_NAMES[lunar.month - 1];
+	const monthName = getLunarMonthName(lunar.month, locale);
 	const dayName = LUNAR_DAY_NAMES[lunar.day - 1];
 	return `${getStemBranch(lunar.year)}年${leapPrefix}${monthName}${dayName}`;
 }
@@ -530,6 +549,7 @@ exports.WEEKDAY_NAMES = WEEKDAY_NAMES;
 exports.ZODIACS = ZODIACS;
 exports.formatLunarDate = formatLunarDate;
 exports.getCycleIndices = getCycleIndices;
+exports.getLunarMonthName = getLunarMonthName;
 exports.getSolarTermName = getSolarTermName;
 exports.getStemBranch = getStemBranch;
 exports.getWeekdayName = getWeekdayName;

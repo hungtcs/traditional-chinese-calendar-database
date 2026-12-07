@@ -322,4 +322,4 @@ gDay      = solarTermBaseDays[t] + delta
 ## 9. 版本演进策略
 
 - 若未来需要新增可选区块（例如历史夏令时表、扩展节假日或更多历法元数据），可通过 `flags` 置位配合 `version` 升级引入，不影响 v1 解码器的严格校验语义。
-- 所有多语言 SDK 均应通过 `spec/test-vectors.json` 中的跨语言一致性测试向量验证（待生成）。
+- 所有多语言 SDK 均应通过 [test-vectors.json](./test-vectors.json) 中的跨语言一致性测试向量验证（包含 31 个关键日期双向锚点、4 个完整年份的 24 节气表以及 10 个非法日期拒绝用例）。

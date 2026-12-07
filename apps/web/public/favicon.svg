@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#B83B2A" />
+  <rect
+    x="7"
+    y="7"
+    width="50"
+    height="50"
+    rx="8"
+    fill="none"
+    stroke="#FFFDF9"
+    stroke-opacity="0.45"
+    stroke-width="2"
+  />
+  <text
+    x="32"
+    y="44"
+    text-anchor="middle"
+    fill="#FFFDF9"
+    font-family="'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif"
+    font-size="34"
+    font-weight="700"
+  >
+    曆
+  </text>
+</svg>

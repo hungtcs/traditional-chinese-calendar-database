@@ -132,6 +132,15 @@ describe("TypeScript SDK (CalendarDatabase)", async () => {
     expect(d.date).toBe("2025-07-25");
     expect(formatLunarDate(d.lunar, "zh-Hant")).toBe("乙巳年閏六月初一");
     expect(formatLunarDate(d.lunar, "zh-Hans")).toBe("乙巳年闰六月初一");
+    expect(formatLunarDate(db.fromGregorian(1901, 1, 1).lunar, "zh-Hans")).toBe(
+      "庚子年冬月十一",
+    );
+    expect(formatLunarDate(db.fromGregorian(2025, 1, 1).lunar, "zh-Hans")).toBe(
+      "甲辰年腊月初二",
+    );
+    expect(formatLunarDate(db.fromGregorian(2025, 1, 1).lunar, "zh-Hant")).toBe(
+      "甲辰年臘月初二",
+    );
     expect(getZodiac(2024, "zh-Hant")).toBe("龍");
     expect(getZodiac(2024, "zh-Hans")).toBe("龙");
     expect(getSolarTermName(4, "zh-Hant")).toBe("驚蟄");

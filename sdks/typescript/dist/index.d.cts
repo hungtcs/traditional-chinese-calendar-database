@@ -53,7 +53,7 @@ export declare const EARTHLY_BRANCHES: readonly ["子", "丑", "寅", "卯", "�
 export declare const ZODIACS: Readonly<Record<Locale, readonly string[]>>;
 export declare const SOLAR_TERM_NAMES: Readonly<Record<Locale, readonly string[]>>;
 export declare const WEEKDAY_NAMES: readonly ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
-export declare const LUNAR_MONTH_NAMES: readonly ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
+export declare const LUNAR_MONTH_NAMES: Readonly<Record<Locale, readonly string[]>>;
 export declare const LUNAR_DAY_NAMES: readonly ["初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
 export declare function getCycleIndices(lunarYear: number): {
   stemIndex: number;
@@ -63,6 +63,7 @@ export declare function getStemBranch(lunarYear: number): string;
 export declare function getZodiac(lunarYear: number, locale?: Locale): string;
 export declare function getSolarTermName(index: SolarTermIndex, locale?: Locale): string;
 export declare function getWeekdayName(weekday: Weekday): string;
+export declare function getLunarMonthName(month: number, locale?: Locale): string;
 export declare function formatLunarDate(lunar: LunarDate, locale?: Locale): string;
 /**
  * Zero-dependency universal reader for TCCD v1 compact binary calendar data.
