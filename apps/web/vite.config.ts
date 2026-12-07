@@ -6,6 +6,7 @@ import { defineConfig } from "vite";
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 
 export default defineConfig({
+  base: "./",
   devtools: {
     apply: "serve",
   },

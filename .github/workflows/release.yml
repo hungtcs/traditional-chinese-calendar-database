@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify data integrity and run tests
+        run: |
+          pnpm verify
+          pnpm build
+          pnpm test
+
+      - name: Package release assets
+        run: |
+          mkdir -p release-assets
+          cp data/dist/calendar.bin release-assets/calendar.bin
+          (cd release-assets && sha256sum calendar.bin > calendar.bin.sha256)
+          cp sdks/c/src/tccd_data.h release-assets/tccd_data.h
+          cp data/intermediate/manifest.json release-assets/manifest.json
+          cp data/intermediate/lunar-years.json release-assets/lunar-years.json
+          gzip -c data/intermediate/days.ndjson > release-assets/days.ndjson.gz
+          (cd sdks/c && zip -r ../../release-assets/tccd-c-sdk.zip src examples CMakeLists.txt idf_component.yml library.properties library.json README.md)
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release-assets/* \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
