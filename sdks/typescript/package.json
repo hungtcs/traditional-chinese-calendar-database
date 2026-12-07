@@ -1,0 +1,24 @@
+{
+  "name": "traditional-chinese-calendar-database",
+  "version": "0.0.2-1",
+  "description": "TypeScript/JavaScript SDK for querying Traditional Chinese calendar (lunar & solar terms) binary data.",
+  "type": "module",
+  "author": "鸿则 <hungtcs@outlook.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hungtcs/traditional-chinese-calendar-database.git",
+    "directory": "sdks/typescript"
+  },
+  "keywords": [
+    "chinese-calendar",
+    "lunar-calendar",
+    "calendar",
+    "lunar"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  }
+}

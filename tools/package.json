@@ -1,0 +1,12 @@
+{
+  "name": "@tccd/tools",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Data parsing and binary encoding pipeline for traditional-chinese-calendar-database.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  }
+}

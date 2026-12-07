@@ -1,0 +1,6 @@
+packages:
+  - tools
+  - sdks/typescript
+
+allowBuilds:
+  esbuild: true
