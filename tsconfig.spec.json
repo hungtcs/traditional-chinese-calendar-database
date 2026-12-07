@@ -1,9 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-  },
-  "include": [
-    "src/**/*.ts",
-    "test/**/*.spec.ts"
-  ]
-}
