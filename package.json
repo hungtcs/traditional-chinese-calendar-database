@@ -29,6 +29,10 @@
   },
   "homepage": "https://github.com/hungtcs/traditional-chinese-calendar-database#readme",
   "scripts": {
+    "tccd": "tsx tools/src/cli.ts",
+    "parse": "tsx tools/src/cli.ts parse",
+    "encode": "tsx tools/src/cli.ts encode",
+    "verify": "tsx tools/src/cli.ts verify",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test"
   },
