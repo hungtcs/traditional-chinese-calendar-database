@@ -1,0 +1,11 @@
+[package]
+name = "tccd"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+readme = "README.md"
+description = "Zero-dependency no_std Rust SDK for Traditional Chinese Calendar (lunar & 24 solar terms, 1901-2100) TCCD v1 binary data."
+repository = "https://github.com/hungtcs/traditional-chinese-calendar-database"
+keywords = ["calendar", "lunar", "chinese", "no-std", "solar-terms"]
+
+[dependencies]

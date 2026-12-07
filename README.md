@@ -20,7 +20,10 @@ traditional-chinese-calendar-database/
 ├── tools/                    # TypeScript 数据处理 CLI（tccd: parse / encode / verify / vectors）
 ├── sdks/
 │   ├── typescript/           # 零依赖通用 TypeScript/JavaScript SDK（tsdown 打包 ESM / CJS / IIFE）
-│   └── c/                    # 零动态内存 C99 / C++17 SDK（桌面 CMake + Arduino / PlatformIO / ESP-IDF）
+│   ├── c/                    # 零动态内存 C99 / C++17 SDK（桌面 CMake + Arduino / PlatformIO / ESP-IDF）
+│   ├── python/               # 零依赖 Python 3.9+ SDK
+│   ├── go/                   # 零依赖 Go 1.21+ SDK
+│   └── rust/                 # 零依赖 #![no_std] Rust SDK（桌面与嵌入式通用）
 └── apps/
     └── web/                  # 宣纸朱砂风万年历 Web App（React 19 + Vite 8 + Chakra UI v3）
 ```
@@ -61,32 +64,17 @@ pnpm test
 
 ---
 
-## TypeScript SDK 使用示例
+## 多语言 SDK
 
-二进制文件 [data/dist/calendar.bin](data/dist/calendar.bin) 仅 **1,840 字节（1.8 KB）**，SDK 零运行时依赖、原地位运算 O(1) 查询，支持浏览器、Node.js、Deno、Bun 与 Edge Workers。
+所有语言 SDK 均零第三方依赖，共享同一份 **1,840 字节** 的 [data/dist/calendar.bin](data/dist/calendar.bin)，并全部通过 1901–2100 共 73,049 天双向查询一致性校验：
 
-```ts
-import {
-  CalendarDatabase,
-  formatLunarDate,
-  getSolarTermName,
-} from "traditional-chinese-calendar-database";
-
-// 浏览器端加载（或 Node 端使用 CalendarDatabase.fromBytes(fs.readFileSync(...))）
-const db = await CalendarDatabase.load("/calendar.bin");
-
-// 公历 -> 农历 & 节气
-const day = db.fromGregorian(2025, 7, 25);
-console.log(formatLunarDate(day.lunar, "zh-Hans")); // 乙巳年闰六月初一
-
-// 农历 -> 公历反查
-const back = db.fromLunar(2025, 6, 1, true);
-console.log(back.date); // 2025-07-25
-
-// 查询全年 24 节气
-const terms = db.getSolarTerms(2025);
-console.log(getSolarTermName(terms[0].index, "zh-Hans"), terms[0].date); // 小寒 2025-01-05
-```
+| 语言 / 平台                  | 文档与目录                                             | 核心特性                                                                                                   |
+| ---------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| **TypeScript / JavaScript**  | [sdks/typescript/README.md](sdks/typescript/README.md) | 浏览器 / Node / Deno / Bun 通用，`tsdown` 产出 ESM / CJS / IIFE                                            |
+| **C / C++（桌面 + 嵌入式）** | [sdks/c/README.md](sdks/c/README.md)                   | C99 + C++17（`-fno-exceptions`）、零 `malloc`、支持 CMake / ESP-IDF / Arduino / PlatformIO / AVR `PROGMEM` |
+| **Python**                   | [sdks/python/README.md](sdks/python/README.md)         | 纯 Python 3.9+ 标准库实现                                                                                  |
+| **Go**                       | [sdks/go/README.md](sdks/go/README.md)                 | 纯 Go 1.21+ 标准库实现，支持 `//go:embed`                                                                  |
+| **Rust**                     | [sdks/rust/README.md](sdks/rust/README.md)             | `#![no_std]` 零堆分配，桌面 / WASM / 嵌入式通用                                                            |
 
 完整二进制协议详见 [spec/binary-format.md](spec/binary-format.md)，跨语言测试向量详见 [spec/test-vectors.json](spec/test-vectors.json)。
 
