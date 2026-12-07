@@ -1,3 +1,6 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_PATHS,
@@ -5,6 +8,7 @@ import {
   parseRawDirectory,
   parseRawYearText,
   parseYearFilter,
+  writeIntermediateDataset,
 } from "../src/index.js";
 
 describe("schema helpers", () => {
@@ -41,6 +45,40 @@ describe("parseRawYearText validation", () => {
       "2025年1月1日          初二        星期八",
     ].join("\n");
     expect(() => parseRawYearText(bad, "bad.txt")).toThrow(/Unknown weekday/);
+  });
+
+  it("rejects non-existent Gregorian dates and unknown tokens", () => {
+    const badDate = [
+      "2025(乙巳 - 肖蛇)年公曆與農曆日期對照表",
+      "2025年2月29日         初二        星期六",
+    ].join("\n");
+    expect(() => parseRawYearText(badDate, "bad.txt")).toThrow(
+      /Non-existent calendar date/,
+    );
+
+    const badLunar = [
+      "2025(乙巳 - 肖蛇)年公曆與農曆日期對照表",
+      "2025年1月1日          初零        星期三",
+    ].join("\n");
+    expect(() => parseRawYearText(badLunar, "bad.txt")).toThrow(
+      /Unknown lunar date token/,
+    );
+
+    const badTerm = [
+      "2025(乙巳 - 肖蛇)年公曆與農曆日期對照表",
+      "2025年1月1日          初二        星期三      假節氣",
+    ].join("\n");
+    expect(() => parseRawYearText(badTerm, "bad.txt")).toThrow(
+      /Unknown solar term/,
+    );
+
+    const missingDays = [
+      "2025(乙巳 - 肖蛇)年公曆與農曆日期對照表",
+      "2025年1月1日          初二        星期三",
+    ].join("\n");
+    expect(() => parseRawYearText(missingDays, "bad.txt")).toThrow(
+      /Unexpected day count/,
+    );
   });
 
   it("auto-corrects and records warnings for HKO 2051 weekday offset and 2058 title typo", async () => {
@@ -160,14 +198,46 @@ describe("full HKO dataset (1901-2100)", () => {
     expect(lunar2025.totalDays).toBe(384);
   });
 
-  it("matches full dataset when parsing a single filtered year", async () => {
+  it("matches full dataset when parsing single filtered years (including boundary & leap years)", async () => {
     const full = await parseRawDirectory(DEFAULT_PATHS.rawDir);
-    const single = await parseRawDirectory(DEFAULT_PATHS.rawDir, {
-      startYear: 2025,
+    for (const year of [1901, 2012, 2025, 2033, 2100]) {
+      const single = await parseRawDirectory(DEFAULT_PATHS.rawDir, {
+        startYear: year,
+        endYear: year,
+      });
+      const fullYearDays = full.days.filter((d) =>
+        d.date.startsWith(`${year}-`),
+      );
+      expect(single.days).toEqual(fullYearDays);
+    }
+  });
+
+  it("serializes and reads back manifest.json, days.ndjson, and lunar-years.json losslessly", async () => {
+    const dataset = await parseRawDirectory(DEFAULT_PATHS.rawDir, {
+      startYear: 2024,
       endYear: 2025,
     });
+    const tmpDir = await mkdtemp(path.join(os.tmpdir(), "tccd-parse-test-"));
+    try {
+      const written = await writeIntermediateDataset(dataset, tmpDir, {
+        pretty: true,
+      });
 
-    const full2025 = full.days.filter((d) => d.date.startsWith("2025-"));
-    expect(single.days).toEqual(full2025);
+      const manifest = JSON.parse(await readFile(written.manifestPath, "utf8"));
+      const lunarYears = JSON.parse(
+        await readFile(written.lunarYearsPath, "utf8"),
+      );
+      const ndjsonRaw = await readFile(written.daysPath, "utf8");
+      const days = ndjsonRaw
+        .trimEnd()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+
+      expect(manifest).toEqual(dataset.manifest);
+      expect(lunarYears).toEqual(dataset.lunarYears);
+      expect(days).toEqual(dataset.days);
+    } finally {
+      await rm(tmpDir, { recursive: true, force: true });
+    }
   });
 });
