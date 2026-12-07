@@ -23,7 +23,11 @@ traditional-chinese-calendar-database/
 │   ├── c/                    # 零动态内存 C99 / C++17 SDK（桌面 CMake + Arduino / PlatformIO / ESP-IDF）
 │   ├── python/               # 零依赖 Python 3.9+ SDK
 │   ├── go/                   # 零依赖 Go 1.21+ SDK
-│   └── rust/                 # 零依赖 #![no_std] Rust SDK（桌面与嵌入式通用）
+│   ├── rust/                 # 零依赖 #![no_std] Rust SDK（桌面与嵌入式通用）
+│   ├── swift/                # 零依赖 Swift Package（iOS / macOS / watchOS，严格 Sendable）
+│   ├── java/                 # 零依赖 Java 11+ SDK（Java / Kotlin / Android 通用）
+│   ├── dart/                 # 零依赖 Dart 3 / Flutter SDK
+│   └── php/                  # 零依赖 PHP 8.1+ SDK
 └── apps/
     └── web/                  # 宣纸朱砂风万年历 Web App（React 19 + Vite 8 + Chakra UI v3）
 ```
@@ -75,6 +79,10 @@ pnpm test
 | **Python**                   | [sdks/python/README.md](sdks/python/README.md)         | 纯 Python 3.9+ 标准库实现                                                                                  |
 | **Go**                       | [sdks/go/README.md](sdks/go/README.md)                 | 纯 Go 1.21+ 标准库实现，支持 `//go:embed`                                                                  |
 | **Rust**                     | [sdks/rust/README.md](sdks/rust/README.md)             | `#![no_std]` 零堆分配，桌面 / WASM / 嵌入式通用                                                            |
+| **Swift**                    | [sdks/swift/README.md](sdks/swift/README.md)           | Swift Package（iOS / macOS / watchOS），严格 `Sendable`                                                    |
+| **Java / Kotlin / Android**  | [sdks/java/README.md](sdks/java/README.md)             | 纯 Java 11+ 标准库实现，JVM 与 Android 通吃                                                                |
+| **Dart / Flutter**           | [sdks/dart/README.md](sdks/dart/README.md)             | 纯 Dart 3 实现，跨端 App 通用                                                                              |
+| **PHP**                      | [sdks/php/README.md](sdks/php/README.md)               | 纯 PHP 8.1+ 实现（Composer PSR-4）                                                                         |
 
 完整二进制协议详见 [spec/binary-format.md](spec/binary-format.md)，跨语言测试向量详见 [spec/test-vectors.json](spec/test-vectors.json)。
 

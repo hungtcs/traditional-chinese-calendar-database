@@ -1,0 +1,14 @@
+{
+  "name": "hungtcs/traditional-chinese-calendar-database",
+  "description": "Zero-dependency PHP 8.1+ SDK for Traditional Chinese Calendar (lunar & 24 solar terms, 1901-2100) TCCD v1 binary data.",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "Tccd\\": "src/"
+    }
+  }
+}

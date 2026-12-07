@@ -1,11 +1,6 @@
 {
-  "name": "traditional-chinese-calendar-database-workspace",
   "private": true,
-  "version": "0.0.2-1",
-  "description": "Traditional Chinese calendar (lunar & solar terms) database, data pipeline, and multi-language SDKs.",
   "type": "module",
-  "author": "鸿则 <hungtcs@outlook.com>",
-  "license": "MIT",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
@@ -14,20 +9,6 @@
     }
   },
   "packageManager": "pnpm@12.26.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/hungtcs/traditional-chinese-calendar-database.git"
-  },
-  "keywords": [
-    "chinese-calendar",
-    "lunar-calendar",
-    "calendar",
-    "lunar"
-  ],
-  "bugs": {
-    "url": "https://github.com/hungtcs/traditional-chinese-calendar-database/issues"
-  },
-  "homepage": "https://github.com/hungtcs/traditional-chinese-calendar-database#readme",
   "scripts": {
     "tccd": "tsx tools/src/cli.ts",
     "parse": "tsx tools/src/cli.ts parse",

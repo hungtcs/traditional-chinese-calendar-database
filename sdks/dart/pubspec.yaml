@@ -1,0 +1,7 @@
+name: tccd
+description: Zero-dependency Dart & Flutter SDK for Traditional Chinese Calendar (lunar & 24 solar terms, 1901-2100) TCCD v1 binary data.
+version: 1.0.0
+repository: https://github.com/hungtcs/traditional-chinese-calendar-database
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
