@@ -4,6 +4,9 @@
 
 提供 **1901 年至 2100 年**（共 200 年、73,049 天）的公历与农历日期对照数据，包含**二十四节气**、**星期**、**闰月与大小月结构**，并面向多语言 SDK 提供紧凑二进制数据格式。
 
+- **在线演示（万年历 + TCCD 二进制检查器）**：[https://hungtcs.github.io/traditional-chinese-calendar-database/](https://hungtcs.github.io/traditional-chinese-calendar-database/)
+- **设计详解（博客文章）**：[时隔六年重构农历数据库：把 200 年历法与节气压进 1,840 字节](https://blog.hungtcs.top/2026/12/08/27-%E9%87%8D%E6%9E%84%E4%BC%A0%E7%BB%9F%E4%B8%AD%E5%9B%BD%E5%86%9C%E5%8E%86%E6%95%B0%E6%8D%AE%E5%BA%93/)
+
 ---
 
 ## 架构概览
