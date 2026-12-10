@@ -7,7 +7,7 @@ if(ESP_PLATFORM)
 endif()
 
 cmake_minimum_required(VERSION 3.16)
-project(tccd VERSION 1.0.0 LANGUAGES C CXX)
+project(tccd VERSION 1.1.0 LANGUAGES C CXX)
 
 add_library(tccd STATIC src/tccd.c)
 add_library(tccd::tccd ALIAS tccd)

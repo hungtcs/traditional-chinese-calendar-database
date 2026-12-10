@@ -1,6 +1,6 @@
 {
   "name": "TCCD Chinese Calendar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency 1.8KB Traditional Chinese Calendar (lunar & 24 solar terms, 1901-2100) for C/C++, Arduino, and ESP-IDF.",
   "keywords": ["calendar", "lunar", "chinese", "solar-terms", "embedded", "esp32", "arduino"],
   "repository": {

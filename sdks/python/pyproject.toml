@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "traditional-chinese-calendar-database"
-version = "1.0.0"
+version = "1.1.0"
 description = "Zero-dependency Python SDK for querying Traditional Chinese calendar (lunar & 24 solar terms, 1901-2100) TCCD v1 binary data."
 readme = "README.md"
 license = { text = "MIT" }

@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.github.hungtcs</groupId>
   <artifactId>tccd</artifactId>
-  <version>1.0.0</version>
+  <version>1.1.0</version>
   <packaging>jar</packaging>
   <name>TCCD Java SDK</name>
   <description>Zero-dependency Java 11+ SDK for Traditional Chinese Calendar (lunar &amp; 24 solar terms, 1901-2100) TCCD v1 binary data.</description>
