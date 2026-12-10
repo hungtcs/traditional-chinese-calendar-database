@@ -73,6 +73,16 @@ describe("TypeScript SDK (CalendarDatabase)", async () => {
       endDate: `${vectors.binary.endYear}-12-31`,
     });
 
+    // Also supports built-in embedded database & author metadata
+    const builtin = CalendarDatabase.default();
+    expect(builtin.crc32).toBe(db.crc32);
+    expect(builtin.metadata).toContain("Author: hungtcs");
+
+    // Tampering with metadata bytes must fail CRC-32
+    const tamperedMeta = binBytes.slice();
+    tamperedMeta[tamperedMeta.length - 8]! ^= 0x01;
+    expect(() => CalendarDatabase.fromBytes(tamperedMeta)).toThrow(/CRC-32/);
+
     // Also supports ArrayBuffer directly
     const copied = binBytes.slice().buffer;
     const fromAb = CalendarDatabase.fromBytes(copied);

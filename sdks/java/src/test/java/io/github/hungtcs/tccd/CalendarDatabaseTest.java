@@ -15,11 +15,27 @@ public final class CalendarDatabaseTest {
   public static void main(String[] args) throws Exception {
     Path repoRoot = Path.of(args.length > 0 ? args[0] : ".").toAbsolutePath();
     byte[] raw = Files.readAllBytes(repoRoot.resolve("data/dist/calendar.bin"));
-    check(raw.length == 1840, "expected 1840 bytes");
+    check(raw.length == 1930, "expected 1930 bytes");
 
     CalendarDatabase db = CalendarDatabase.fromBytes(raw);
     check(db.getStartYear() == 1901 && db.getEndYear() == 2100, "range mismatch");
-    check(db.getCrc32() == 0x6d632e51L, "crc32 mismatch");
+    check(db.getCrc32() == 0xde5c52f0L, "crc32 mismatch");
+    check(db.getMetadata().contains("Author: hungtcs"), "metadata mismatch");
+
+    CalendarDatabase builtin = CalendarDatabase.openDefault();
+    check(builtin.getCrc32() == db.getCrc32(), "default crc32 mismatch");
+    check(builtin.getMetadata().equals(db.getMetadata()), "default metadata mismatch");
+
+    // Tampering with metadata must fail CRC-32
+    byte[] badMeta = raw.clone();
+    badMeta[badMeta.length - 8] ^= (byte) 0x01;
+    boolean caughtMeta = false;
+    try {
+      CalendarDatabase.fromBytes(badMeta);
+    } catch (IllegalArgumentException e) {
+      caughtMeta = true;
+    }
+    check(caughtMeta, "expected metadata tamper CRC-32 failure");
 
     // Corruption check
     byte[] bad = raw.clone();

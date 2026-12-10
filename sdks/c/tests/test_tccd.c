@@ -30,12 +30,20 @@ static void test_init_and_errors(void) {
   copy[100] ^= 0x01u;
   assert(tccd_init(&db, copy, sizeof(copy)) == TCCD_ERR_BAD_CRC);
 
-  assert(tccd_init(&db, TCCD_CALENDAR_DATA, TCCD_CALENDAR_DATA_SIZE) ==
-         TCCD_OK);
+  /* Tampering with metadata bytes must also fail CRC-32 */
+  memcpy(copy, TCCD_CALENDAR_DATA, sizeof(copy));
+  copy[sizeof(copy) - 8u] ^= 0x01u;
+  assert(tccd_init(&db, copy, sizeof(copy)) == TCCD_ERR_BAD_CRC);
+
+  assert(tccd_init_default(&db) == TCCD_OK);
   assert(db.start_year == 1901u);
   assert(db.end_year == 2100u);
   assert(db.year_count == 200u);
-  assert(db.crc32 == 0x6d632e51u);
+  assert(db.crc32 == 0xde5c52f0u);
+  uint16_t meta_len = 0u;
+  const uint8_t *meta = tccd_metadata(&db, &meta_len);
+  assert(meta != NULL && meta_len > 0u);
+  assert(memcmp(meta, "Author: hungtcs", 15u) == 0);
 }
 
 static void test_anchor_dates_and_invalid_queries(const tccd_db *db) {

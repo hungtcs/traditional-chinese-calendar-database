@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'constants.dart';
+import 'data.dart';
 
 class GregorianDate {
   final int year;
@@ -100,6 +102,7 @@ int tccdCrc32(Uint8List data, [int? length]) {
 }
 
 class CalendarDatabase {
+  static const int _flagHasMetadata = 0x01;
   static const int _headerSize = 36;
   static const int _footerSize = 4;
   static const int _lunarEntrySize = 3;
@@ -109,6 +112,7 @@ class CalendarDatabase {
   final int endYear;
   final int yearCount;
   final int crc32;
+  final String metadata;
 
   final Uint8List _bytes;
   final int _preMonth;
@@ -126,6 +130,7 @@ class CalendarDatabase {
     required this.startYear,
     required this.yearCount,
     required this.crc32,
+    required this.metadata,
     required int preMonth,
     required bool preIsLeap,
     required int preDay,
@@ -144,6 +149,12 @@ class CalendarDatabase {
         _minEpochDay = _daysFromCivil(startYear, 1, 1),
         _maxEpochDay = _daysFromCivil(startYear + yearCount - 1, 12, 31);
 
+  static CalendarDatabase? _defaultInstance;
+
+  /// Open the built-in TCCD v1 calendar database embedded in this package (1901-2100).
+  static CalendarDatabase openDefault() =>
+      _defaultInstance ??= CalendarDatabase.fromBytes(defaultCalendarData);
+
   factory CalendarDatabase.fromBytes(Uint8List raw) {
     if (raw.length < _headerSize + _footerSize) {
       throw FormatException('Buffer too short (${raw.length} bytes)');
@@ -157,8 +168,9 @@ class CalendarDatabase {
     if (raw[4] != 1) {
       throw FormatException('Unsupported version ${raw[4]}');
     }
-    if (raw[5] != 0) {
-      throw FormatException('Unsupported flags ${raw[5]}');
+    final flags = raw[5];
+    if ((flags & ~_flagHasMetadata) != 0) {
+      throw FormatException('Unsupported flags $flags');
     }
 
     final view = ByteData.sublistView(raw);
@@ -168,9 +180,23 @@ class CalendarDatabase {
       throw const FormatException('Invalid yearCount');
     }
 
-    final expectedSize =
-        _headerSize + yearCount * (_lunarEntrySize + _solarTermEntrySize) + _footerSize;
-    if (raw.length != expectedSize) {
+    final metaOffset =
+        _headerSize + yearCount * (_lunarEntrySize + _solarTermEntrySize);
+    var metadata = '';
+    var expectedSize = metaOffset + _footerSize;
+    if ((flags & _flagHasMetadata) != 0) {
+      if (raw.length < metaOffset + 2 + _footerSize) {
+        throw const FormatException('Buffer too short for metadata header');
+      }
+      final metaLen = view.getUint16(metaOffset, Endian.little);
+      expectedSize = metaOffset + 2 + metaLen + _footerSize;
+      if (raw.length != expectedSize) {
+        throw FormatException('Invalid file size ${raw.length}, expected $expectedSize');
+      }
+      metadata = utf8.decode(
+        Uint8List.sublistView(raw, metaOffset + 2, metaOffset + 2 + metaLen),
+      );
+    } else if (raw.length != expectedSize) {
       throw FormatException('Invalid file size ${raw.length}, expected $expectedSize');
     }
 
@@ -190,6 +216,7 @@ class CalendarDatabase {
       startYear: startYear,
       yearCount: yearCount,
       crc32: storedCrc,
+      metadata: metadata,
       preMonth: preRaw & 0x0f,
       preIsLeap: ((preRaw >> 4) & 1) == 1,
       preDay: (preRaw >> 5) & 0x1f,

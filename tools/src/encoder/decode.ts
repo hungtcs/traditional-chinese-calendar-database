@@ -6,6 +6,7 @@ import type {
 } from "../schema/index.js";
 import { crc32 } from "./crc32.js";
 import {
+  TCCD_FLAG_HAS_METADATA,
   TCCD_FOOTER_SIZE,
   TCCD_HEADER_SIZE,
   TCCD_LUNAR_ENTRY_SIZE,
@@ -32,6 +33,7 @@ export interface DecodedBinaryHeader {
   yearCount: number;
   preStartLunar: DecodedPreStartLunar;
   solarTermBaseDays: number[];
+  metadata: string;
   crc32: number;
 }
 
@@ -68,7 +70,7 @@ export class ReferenceBinaryReader {
     }
 
     const flags = view.getUint8(5);
-    if (flags !== 0) {
+    if ((flags & ~TCCD_FLAG_HAS_METADATA) !== 0) {
       throw new Error(`Unsupported flags 0x${flags.toString(16)}`);
     }
 
@@ -78,11 +80,29 @@ export class ReferenceBinaryReader {
       throw new Error(`Invalid yearCount ${yearCount}`);
     }
 
-    const expectedSize =
+    const metaOffset =
       TCCD_HEADER_SIZE +
-      yearCount * (TCCD_LUNAR_ENTRY_SIZE + TCCD_SOLAR_TERM_ENTRY_SIZE) +
-      TCCD_FOOTER_SIZE;
-    if (bytes.length !== expectedSize) {
+      yearCount * (TCCD_LUNAR_ENTRY_SIZE + TCCD_SOLAR_TERM_ENTRY_SIZE);
+    let metadata = "";
+    let expectedSize = metaOffset + TCCD_FOOTER_SIZE;
+
+    if ((flags & TCCD_FLAG_HAS_METADATA) !== 0) {
+      if (bytes.length < metaOffset + 2 + TCCD_FOOTER_SIZE) {
+        throw new Error(
+          `Buffer too short (${bytes.length} bytes) for metadata header`,
+        );
+      }
+      const metaLen = view.getUint16(metaOffset, true);
+      expectedSize = metaOffset + 2 + metaLen + TCCD_FOOTER_SIZE;
+      if (bytes.length !== expectedSize) {
+        throw new Error(
+          `Invalid file size ${bytes.length}, expected ${expectedSize} for ${yearCount} years + ${metaLen}B metadata`,
+        );
+      }
+      metadata = new TextDecoder().decode(
+        bytes.subarray(metaOffset + 2, metaOffset + 2 + metaLen),
+      );
+    } else if (bytes.length !== expectedSize) {
       throw new Error(
         `Invalid file size ${bytes.length}, expected ${expectedSize} for ${yearCount} years`,
       );
@@ -122,6 +142,7 @@ export class ReferenceBinaryReader {
       yearCount,
       preStartLunar,
       solarTermBaseDays,
+      metadata,
       crc32: storedCrc,
     };
   }

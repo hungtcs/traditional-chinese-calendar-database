@@ -81,6 +81,7 @@ public func tccdCRC32(_ bytes: [UInt8], count: Int? = nil) -> UInt32 {
 }
 
 public struct CalendarDatabase: Sendable {
+    private static let flagHasMetadata: UInt8 = 0x01
     private static let headerSize = 36
     private static let footerSize = 4
     private static let lunarEntrySize = 3
@@ -90,6 +91,7 @@ public struct CalendarDatabase: Sendable {
     public let endYear: Int
     public let yearCount: Int
     public let crc32: UInt32
+    public let metadata: String
 
     private let bytes: [UInt8]
     private let preMonth: Int
@@ -102,6 +104,11 @@ public struct CalendarDatabase: Sendable {
     private let minEpochDay: Int
     private let maxEpochDay: Int
 
+    /// Open the built-in TCCD v1 calendar database embedded in this package (1901-2100).
+    public static func `default`() throws -> CalendarDatabase {
+        try CalendarDatabase(bytes: defaultCalendarData)
+    }
+
     public init(bytes: [UInt8]) throws {
         guard bytes.count >= Self.headerSize + Self.footerSize else {
             throw TCCDError.tooShort
@@ -112,8 +119,9 @@ public struct CalendarDatabase: Sendable {
         guard bytes[4] == 1 else {
             throw TCCDError.unsupportedVersion(bytes[4])
         }
-        guard bytes[5] == 0 else {
-            throw TCCDError.unsupportedFlags(bytes[5])
+        let flags = bytes[5]
+        guard (flags & ~Self.flagHasMetadata) == 0 else {
+            throw TCCDError.unsupportedFlags(flags)
         }
 
         let startYear = Int(UInt16(bytes[6]) | (UInt16(bytes[7]) << 8))
@@ -122,9 +130,23 @@ public struct CalendarDatabase: Sendable {
             throw TCCDError.invalidSize
         }
 
-        let expectedSize = Self.headerSize + yearCount * (Self.lunarEntrySize + Self.solarTermEntrySize) + Self.footerSize
-        guard bytes.count == expectedSize else {
-            throw TCCDError.invalidSize
+        let metaOffset = Self.headerSize + yearCount * (Self.lunarEntrySize + Self.solarTermEntrySize)
+        var metadata = ""
+        var expectedSize = metaOffset + Self.footerSize
+        if (flags & Self.flagHasMetadata) != 0 {
+            guard bytes.count >= metaOffset + 2 + Self.footerSize else {
+                throw TCCDError.invalidSize
+            }
+            let metaLen = Int(UInt16(bytes[metaOffset]) | (UInt16(bytes[metaOffset + 1]) << 8))
+            expectedSize = metaOffset + 2 + metaLen + Self.footerSize
+            guard bytes.count == expectedSize else {
+                throw TCCDError.invalidSize
+            }
+            metadata = String(decoding: bytes[(metaOffset + 2)..<(metaOffset + 2 + metaLen)], as: UTF8.self)
+        } else {
+            guard bytes.count == expectedSize else {
+                throw TCCDError.invalidSize
+            }
         }
 
         let payloadLen = bytes.count - Self.footerSize
@@ -144,6 +166,7 @@ public struct CalendarDatabase: Sendable {
         self.yearCount = yearCount
         self.endYear = startYear + yearCount - 1
         self.crc32 = storedCRC
+        self.metadata = metadata
         self.preMonth = Int(preRaw & 0x0f)
         self.preIsLeap = ((preRaw >> 4) & 1) == 1
         self.preDay = Int((preRaw >> 5) & 0x1f)

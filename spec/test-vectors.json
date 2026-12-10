@@ -2,10 +2,11 @@
   "schemaVersion": 1,
   "binary": {
     "path": "data/dist/calendar.bin",
-    "size": 1840,
-    "crc32": "0x6d632e51",
+    "size": 1930,
+    "crc32": "0xde5c52f0",
     "startYear": 1901,
-    "endYear": 2100
+    "endYear": 2100,
+    "metadata": "Author: hungtcs | https://github.com/hungtcs/traditional-chinese-calendar-database | MIT"
   },
   "dates": [
     {

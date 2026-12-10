@@ -147,6 +147,7 @@ final class LunarYearInfo
 
 final class CalendarDatabase
 {
+    private const FLAG_HAS_METADATA = 0x01;
     private const HEADER_SIZE = 36;
     private const FOOTER_SIZE = 4;
     private const LUNAR_ENTRY_SIZE = 3;
@@ -156,6 +157,7 @@ final class CalendarDatabase
     public readonly int $endYear;
     public readonly int $yearCount;
     public readonly int $crc32;
+    public readonly string $metadata;
 
     private string $data;
     private int $preMonth;
@@ -183,18 +185,29 @@ final class CalendarDatabase
         if ($hdr['version'] !== 1) {
             throw new InvalidArgumentException("Unsupported version {$hdr['version']}");
         }
-        if ($hdr['flags'] !== 0) {
-            throw new InvalidArgumentException("Unsupported flags {$hdr['flags']}");
+        $flags = $hdr['flags'];
+        if (($flags & ~self::FLAG_HAS_METADATA) !== 0) {
+            throw new InvalidArgumentException("Unsupported flags {$flags}");
         }
         $yearCount = $hdr['yearCount'];
         if ($yearCount < 1) {
             throw new InvalidArgumentException('Invalid yearCount');
         }
 
-        $expectedSize = self::HEADER_SIZE
-            + $yearCount * (self::LUNAR_ENTRY_SIZE + self::SOLAR_TERM_ENTRY_SIZE)
-            + self::FOOTER_SIZE;
-        if ($len !== $expectedSize) {
+        $metaOffset = self::HEADER_SIZE + $yearCount * (self::LUNAR_ENTRY_SIZE + self::SOLAR_TERM_ENTRY_SIZE);
+        $metadata = '';
+        $expectedSize = $metaOffset + self::FOOTER_SIZE;
+        if (($flags & self::FLAG_HAS_METADATA) !== 0) {
+            if ($len < $metaOffset + 2 + self::FOOTER_SIZE) {
+                throw new InvalidArgumentException('Buffer too short for metadata header');
+            }
+            $metaLen = unpack('v', substr($raw, $metaOffset, 2))[1];
+            $expectedSize = $metaOffset + 2 + $metaLen + self::FOOTER_SIZE;
+            if ($len !== $expectedSize) {
+                throw new InvalidArgumentException("Invalid file size {$len}, expected {$expectedSize}");
+            }
+            $metadata = substr($raw, $metaOffset + 2, $metaLen);
+        } elseif ($len !== $expectedSize) {
             throw new InvalidArgumentException("Invalid file size {$len}, expected {$expectedSize}");
         }
 
@@ -211,6 +224,7 @@ final class CalendarDatabase
         $this->yearCount = $yearCount;
         $this->endYear = $this->startYear + $yearCount - 1;
         $this->crc32 = $storedCrc;
+        $this->metadata = $metadata;
 
         $preRaw = $hdr['preRaw'];
         $this->preMonth = $preRaw & 0x0F;
@@ -223,6 +237,19 @@ final class CalendarDatabase
         $this->solarOffset = self::HEADER_SIZE + $yearCount * self::LUNAR_ENTRY_SIZE;
         $this->minEpochDay = self::daysFromCivil($this->startYear, 1, 1);
         $this->maxEpochDay = self::daysFromCivil($this->endYear, 12, 31);
+    }
+
+    private static ?self $defaultInstance = null;
+
+    public static function openDefault(): self
+    {
+        if (self::$defaultInstance === null) {
+            if (!class_exists(CalendarData::class)) {
+                require_once __DIR__ . '/CalendarData.php';
+            }
+            self::$defaultInstance = new self(CalendarData::defaultBytes());
+        }
+        return self::$defaultInstance;
     }
 
     public static function fromBytes(string $raw): self

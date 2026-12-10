@@ -1,12 +1,15 @@
 #![no_std]
 
 pub mod constants;
+pub mod data;
 
 pub use constants::{
     cycle_indices, lunar_month_name, solar_term_name, zodiac_name, Locale,
     EARTHLY_BRANCHES, HEAVENLY_STEMS, LUNAR_DAY_NAMES, WEEKDAY_NAMES,
 };
+pub use data::DEFAULT_CALENDAR_DATA;
 
+const FLAG_HAS_METADATA: u8 = 0x01;
 const HEADER_SIZE: usize = 36;
 const FOOTER_SIZE: usize = 4;
 const LUNAR_ENTRY_SIZE: usize = 3;
@@ -143,6 +146,7 @@ pub struct Database<'a> {
     end_year: u16,
     year_count: u16,
     crc32: u32,
+    metadata: &'a [u8],
     pre_month: u8,
     pre_is_leap: bool,
     pre_day: u8,
@@ -151,6 +155,13 @@ pub struct Database<'a> {
     solar_base_days: [u8; 24],
     min_epoch_day: i32,
     max_epoch_day: i32,
+}
+
+impl Database<'static> {
+    /// Open the built-in TCCD v1 calendar database embedded in this crate (1901-2100).
+    pub fn builtin() -> Result<Self, Error> {
+        Self::from_bytes(DEFAULT_CALENDAR_DATA)
+    }
 }
 
 impl<'a> Database<'a> {
@@ -164,8 +175,9 @@ impl<'a> Database<'a> {
         if data[4] != 1 {
             return Err(Error::UnsupportedVersion(data[4]));
         }
-        if data[5] != 0 {
-            return Err(Error::UnsupportedFlags(data[5]));
+        let flags = data[5];
+        if (flags & !FLAG_HAS_METADATA) != 0 {
+            return Err(Error::UnsupportedFlags(flags));
         }
 
         let start_year = u16::from_le_bytes([data[6], data[7]]);
@@ -174,9 +186,22 @@ impl<'a> Database<'a> {
             return Err(Error::InvalidSize);
         }
 
-        let expected_size = HEADER_SIZE
-            + usize::from(year_count) * (LUNAR_ENTRY_SIZE + SOLAR_TERM_ENTRY_SIZE)
-            + FOOTER_SIZE;
+        let meta_offset = HEADER_SIZE
+            + usize::from(year_count) * (LUNAR_ENTRY_SIZE + SOLAR_TERM_ENTRY_SIZE);
+        let (expected_size, metadata): (usize, &'a [u8]) = if (flags & FLAG_HAS_METADATA) != 0 {
+            if data.len() < meta_offset + 2 + FOOTER_SIZE {
+                return Err(Error::InvalidSize);
+            }
+            let meta_len =
+                usize::from(u16::from_le_bytes([data[meta_offset], data[meta_offset + 1]]));
+            let exp = meta_offset + 2 + meta_len + FOOTER_SIZE;
+            if data.len() != exp {
+                return Err(Error::InvalidSize);
+            }
+            (exp, &data[meta_offset + 2..meta_offset + 2 + meta_len])
+        } else {
+            (meta_offset + FOOTER_SIZE, &[])
+        };
         if data.len() != expected_size {
             return Err(Error::InvalidSize);
         }
@@ -204,6 +229,7 @@ impl<'a> Database<'a> {
             end_year,
             year_count,
             crc32: stored,
+            metadata,
             pre_month: (pre_raw & 0x0f) as u8,
             pre_is_leap: ((pre_raw >> 4) & 1) == 1,
             pre_day: ((pre_raw >> 5) & 0x1f) as u8,
@@ -225,6 +251,14 @@ impl<'a> Database<'a> {
 
     pub fn crc32(&self) -> u32 {
         self.crc32
+    }
+
+    pub fn metadata_bytes(&self) -> &'a [u8] {
+        self.metadata
+    }
+
+    pub fn metadata(&self) -> &'a str {
+        core::str::from_utf8(self.metadata).unwrap_or("")
     }
 
     fn read_lunar_entry(&self, year: i16) -> Result<RawLunarEntry, Error> {

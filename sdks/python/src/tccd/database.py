@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 import zlib
 
+from ._data import CALENDAR_DATA
 from .constants import (
     LUNAR_DAY_NAMES,
     Locale,
@@ -16,6 +17,7 @@ from .constants import (
 
 TCCD_MAGIC = b"TCCD"
 TCCD_VERSION = 1
+FLAG_HAS_METADATA = 0x01
 HEADER_SIZE = 36
 FOOTER_SIZE = 4
 LUNAR_ENTRY_SIZE = 3
@@ -84,17 +86,30 @@ class CalendarDatabase:
         )
         if version != TCCD_VERSION:
             raise ValueError(f"Unsupported version {version}, expected {TCCD_VERSION}")
-        if flags != 0:
+        if (flags & ~FLAG_HAS_METADATA) != 0:
             raise ValueError(f"Unsupported flags 0x{flags:02x}")
         if year_count < 1:
             raise ValueError(f"Invalid year_count {year_count}")
 
-        expected_size = (
-            HEADER_SIZE
-            + year_count * (LUNAR_ENTRY_SIZE + SOLAR_TERM_ENTRY_SIZE)
-            + FOOTER_SIZE
+        meta_offset = HEADER_SIZE + year_count * (
+            LUNAR_ENTRY_SIZE + SOLAR_TERM_ENTRY_SIZE
         )
-        if len(buf) != expected_size:
+        metadata = ""
+        expected_size = meta_offset + FOOTER_SIZE
+
+        if (flags & FLAG_HAS_METADATA) != 0:
+            if len(buf) < meta_offset + 2 + FOOTER_SIZE:
+                raise ValueError(
+                    f"Buffer too short ({len(buf)} bytes) for metadata header"
+                )
+            (meta_len,) = struct.unpack_from("<H", buf, meta_offset)
+            expected_size = meta_offset + 2 + meta_len + FOOTER_SIZE
+            if len(buf) != expected_size:
+                raise ValueError(
+                    f"Invalid file size {len(buf)}, expected {expected_size}"
+                )
+            metadata = buf[meta_offset + 2 : meta_offset + 2 + meta_len].decode("utf-8")
+        elif len(buf) != expected_size:
             raise ValueError(
                 f"Invalid file size {len(buf)}, expected {expected_size}"
             )
@@ -111,6 +126,7 @@ class CalendarDatabase:
         self.year_count: int = year_count
         self.end_year: int = start_year + year_count - 1
         self.crc32: int = stored_crc
+        self.metadata: str = metadata
         self._pre_month: int = pre_raw & 0x0F
         self._pre_is_leap: bool = ((pre_raw >> 4) & 1) == 1
         self._pre_day: int = (pre_raw >> 5) & 0x1F
@@ -121,6 +137,15 @@ class CalendarDatabase:
         self._solar_offset: int = HEADER_SIZE + year_count * LUNAR_ENTRY_SIZE
         self._min_date: date = date(self.start_year, 1, 1)
         self._max_date: date = date(self.end_year, 12, 31)
+
+    _default_instance: CalendarDatabase | None = None
+
+    @classmethod
+    def default(cls) -> CalendarDatabase:
+        """Open the built-in TCCD v1 calendar database embedded in this SDK (1901-2100)."""
+        if cls._default_instance is None:
+            cls._default_instance = cls(CALENDAR_DATA)
+        return cls._default_instance
 
     @classmethod
     def from_bytes(cls, data: bytes | bytearray | memoryview) -> CalendarDatabase:

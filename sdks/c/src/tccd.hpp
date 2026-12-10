@@ -30,11 +30,25 @@ class Database {
     return db;
   }
 
+#ifndef TCCD_NO_EMBEDDED_DATA
+  static std::optional<Database> open_default() noexcept {
+    Database db;
+    db.status_ = tccd_init_default(&db.db_);
+    if (db.status_ != TCCD_OK) {
+      return std::nullopt;
+    }
+    return db;
+  }
+#endif
+
   bool is_valid() const noexcept { return status_ == TCCD_OK; }
   tccd_status status() const noexcept { return status_; }
   uint16_t start_year() const noexcept { return db_.start_year; }
   uint16_t end_year() const noexcept { return db_.end_year; }
   uint32_t crc32() const noexcept { return db_.crc32; }
+  const uint8_t *metadata(uint16_t *out_len = nullptr) const noexcept {
+    return tccd_metadata(&db_, out_len);
+  }
 
   std::optional<tccd_date> from_gregorian(int16_t year, uint8_t month,
                                           uint8_t day) const noexcept {

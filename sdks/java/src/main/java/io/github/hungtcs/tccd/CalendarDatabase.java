@@ -1,6 +1,7 @@
 package io.github.hungtcs.tccd;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -9,6 +10,7 @@ import java.util.Arrays;
 import java.util.zip.CRC32;
 
 public final class CalendarDatabase {
+  private static final int FLAG_HAS_METADATA = 0x01;
   private static final int HEADER_SIZE = 36;
   private static final int FOOTER_SIZE = 4;
   private static final int LUNAR_ENTRY_SIZE = 3;
@@ -94,6 +96,7 @@ public final class CalendarDatabase {
   private final int endYear;
   private final int yearCount;
   private final long crc32;
+  private final String metadata;
   private final int preMonth;
   private final boolean preIsLeap;
   private final int preDay;
@@ -114,8 +117,9 @@ public final class CalendarDatabase {
     if ((raw[4] & 0xff) != 1) {
       throw new IllegalArgumentException("Unsupported version " + (raw[4] & 0xff));
     }
-    if (raw[5] != 0) {
-      throw new IllegalArgumentException("Unsupported flags " + (raw[5] & 0xff));
+    int flags = raw[5] & 0xff;
+    if ((flags & ~FLAG_HAS_METADATA) != 0) {
+      throw new IllegalArgumentException("Unsupported flags " + flags);
     }
 
     int startYear = readU16LE(raw, 6);
@@ -124,9 +128,21 @@ public final class CalendarDatabase {
       throw new IllegalArgumentException("Invalid yearCount");
     }
 
-    int expectedSize =
-        HEADER_SIZE + yearCount * (LUNAR_ENTRY_SIZE + SOLAR_TERM_ENTRY_SIZE) + FOOTER_SIZE;
-    if (raw.length != expectedSize) {
+    int metaOffset = HEADER_SIZE + yearCount * (LUNAR_ENTRY_SIZE + SOLAR_TERM_ENTRY_SIZE);
+    String metadata = "";
+    int expectedSize = metaOffset + FOOTER_SIZE;
+    if ((flags & FLAG_HAS_METADATA) != 0) {
+      if (raw.length < metaOffset + 2 + FOOTER_SIZE) {
+        throw new IllegalArgumentException("Buffer too short for metadata header");
+      }
+      int metaLen = readU16LE(raw, metaOffset);
+      expectedSize = metaOffset + 2 + metaLen + FOOTER_SIZE;
+      if (raw.length != expectedSize) {
+        throw new IllegalArgumentException(
+            "Invalid file size " + raw.length + ", expected " + expectedSize);
+      }
+      metadata = new String(raw, metaOffset + 2, metaLen, StandardCharsets.UTF_8);
+    } else if (raw.length != expectedSize) {
       throw new IllegalArgumentException(
           "Invalid file size " + raw.length + ", expected " + expectedSize);
     }
@@ -146,6 +162,7 @@ public final class CalendarDatabase {
     this.yearCount = yearCount;
     this.endYear = startYear + yearCount - 1;
     this.crc32 = storedCrc;
+    this.metadata = metadata;
 
     int preRaw = readU16LE(this.bytes, 10);
     this.preMonth = preRaw & 0x0f;
@@ -160,6 +177,18 @@ public final class CalendarDatabase {
     this.solarOffset = HEADER_SIZE + yearCount * LUNAR_ENTRY_SIZE;
     this.minDate = LocalDate.of(this.startYear, 1, 1);
     this.maxDate = LocalDate.of(this.endYear, 12, 31);
+  }
+
+  private static volatile CalendarDatabase defaultInstance;
+
+  /** Open the built-in TCCD v1 calendar database embedded in this SDK (1901-2100). */
+  public static CalendarDatabase openDefault() {
+    CalendarDatabase inst = defaultInstance;
+    if (inst == null) {
+      inst = new CalendarDatabase(TccdData.internalBytes());
+      defaultInstance = inst;
+    }
+    return inst;
   }
 
   public static CalendarDatabase fromBytes(byte[] raw) {
@@ -180,6 +209,10 @@ public final class CalendarDatabase {
 
   public long getCrc32() {
     return crc32;
+  }
+
+  public String getMetadata() {
+    return metadata;
   }
 
   private static int readU16LE(byte[] b, int off) {

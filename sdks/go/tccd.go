@@ -10,6 +10,7 @@ import (
 )
 
 const (
+	flagHasMetadata    = 0x01
 	headerSize         = 36
 	footerSize         = 4
 	lunarEntrySize     = 3
@@ -75,6 +76,7 @@ type Database struct {
 	endYear         int
 	yearCount       int
 	crc32           uint32
+	metadata        string
 	preMonth        int
 	preIsLeap       bool
 	preDay          int
@@ -97,7 +99,8 @@ func Parse(raw []byte) (*Database, error) {
 	if raw[4] != 1 {
 		return nil, ErrBadVersion
 	}
-	if raw[5] != 0 {
+	flags := raw[5]
+	if flags&^flagHasMetadata != 0 {
 		return nil, ErrBadFlags
 	}
 
@@ -107,8 +110,20 @@ func Parse(raw []byte) (*Database, error) {
 		return nil, ErrBadSize
 	}
 
-	expectedSize := headerSize + yearCount*(lunarEntrySize+solarTermEntrySize) + footerSize
-	if len(raw) != expectedSize {
+	metaOffset := headerSize + yearCount*(lunarEntrySize+solarTermEntrySize)
+	metadata := ""
+	expectedSize := metaOffset + footerSize
+	if flags&flagHasMetadata != 0 {
+		if len(raw) < metaOffset+2+footerSize {
+			return nil, ErrBadSize
+		}
+		metaLen := int(binary.LittleEndian.Uint16(raw[metaOffset : metaOffset+2]))
+		expectedSize = metaOffset + 2 + metaLen + footerSize
+		if len(raw) != expectedSize {
+			return nil, ErrBadSize
+		}
+		metadata = string(raw[metaOffset+2 : metaOffset+2+metaLen])
+	} else if len(raw) != expectedSize {
 		return nil, ErrBadSize
 	}
 
@@ -137,6 +152,7 @@ func Parse(raw []byte) (*Database, error) {
 		yearCount:       yearCount,
 		endYear:         startYear + yearCount - 1,
 		crc32:           storedCRC,
+		metadata:        metadata,
 		preMonth:        int(preRaw & 0x0f),
 		preIsLeap:       ((preRaw >> 4) & 1) == 1,
 		preDay:          int((preRaw >> 5) & 0x1f),
@@ -151,6 +167,11 @@ func Parse(raw []byte) (*Database, error) {
 	return db, nil
 }
 
+// Default opens the built-in TCCD v1 calendar database embedded in this SDK (1901-2100).
+func Default() (*Database, error) {
+	return Parse(DefaultCalendarData)
+}
+
 func LoadFile(path string) (*Database, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -159,9 +180,10 @@ func LoadFile(path string) (*Database, error) {
 	return Parse(raw)
 }
 
-func (db *Database) StartYear() int { return db.startYear }
-func (db *Database) EndYear() int   { return db.endYear }
-func (db *Database) CRC32() uint32  { return db.crc32 }
+func (db *Database) StartYear() int   { return db.startYear }
+func (db *Database) EndYear() int     { return db.endYear }
+func (db *Database) CRC32() uint32    { return db.crc32 }
+func (db *Database) Metadata() string { return db.metadata }
 
 func (db *Database) readLunarEntry(year int) (leapMonth int, monthMask uint32, sf time.Time, err error) {
 	idx := year - db.startYear

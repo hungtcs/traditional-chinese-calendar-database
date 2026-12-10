@@ -3,10 +3,18 @@ import { crc32 } from "./crc32.js";
 
 export const TCCD_MAGIC = "TCCD";
 export const TCCD_VERSION = 1;
+export const TCCD_FLAG_HAS_METADATA = 0x01;
 export const TCCD_HEADER_SIZE = 36;
 export const TCCD_FOOTER_SIZE = 4;
 export const TCCD_LUNAR_ENTRY_SIZE = 3;
 export const TCCD_SOLAR_TERM_ENTRY_SIZE = 6;
+export const TCCD_DEFAULT_METADATA =
+  "Author: hungtcs | https://github.com/hungtcs/traditional-chinese-calendar-database | MIT";
+
+export interface EncodeBinaryOptions {
+  /** Optional UTF-8 metadata / author signature embedded before CRC-32 (sets flags |= 0x01). */
+  metadata?: string;
+}
 
 const MS_PER_DAY = 86_400_000;
 
@@ -94,17 +102,33 @@ function encodePreStartLunar(dataset: ParsedDataset): number {
 /**
  * Encode a parsed intermediate dataset into the compact TCCD v1 binary format.
  */
-export function encodeBinary(dataset: ParsedDataset): Uint8Array {
+export function encodeBinary(
+  dataset: ParsedDataset,
+  options?: EncodeBinaryOptions,
+): Uint8Array {
   const { startYear, endYear } = dataset.manifest.range;
   const yearCount = endYear - startYear + 1;
   if (yearCount < 1) {
     throw new Error(`Invalid year range: ${startYear}..${endYear}`);
   }
 
+  const metadataText = options?.metadata ?? "";
+  const hasMetadata = metadataText.length > 0;
+  const metaBytes = hasMetadata
+    ? new TextEncoder().encode(metadataText)
+    : new Uint8Array(0);
+  if (metaBytes.length > 0xffff) {
+    throw new Error(
+      `Metadata too long (${metaBytes.length} bytes), maximum is 65535`,
+    );
+  }
+
+  const metaSectionSize = hasMetadata ? 2 + metaBytes.length : 0;
   const totalBytes =
     TCCD_HEADER_SIZE +
     yearCount * TCCD_LUNAR_ENTRY_SIZE +
     yearCount * TCCD_SOLAR_TERM_ENTRY_SIZE +
+    metaSectionSize +
     TCCD_FOOTER_SIZE;
 
   const buffer = new Uint8Array(totalBytes);
@@ -115,7 +139,7 @@ export function encodeBinary(dataset: ParsedDataset): Uint8Array {
     buffer[i] = TCCD_MAGIC.charCodeAt(i);
   }
   view.setUint8(4, TCCD_VERSION);
-  view.setUint8(5, 0); // flags
+  view.setUint8(5, hasMetadata ? TCCD_FLAG_HAS_METADATA : 0); // flags
   view.setUint16(6, startYear, true);
   view.setUint16(8, yearCount, true);
   view.setUint16(10, encodePreStartLunar(dataset), true);
@@ -242,7 +266,15 @@ export function encodeBinary(dataset: ParsedDataset): Uint8Array {
     }
   }
 
-  // 5. Footer: CRC-32 over all preceding bytes
+  // 5. Optional Metadata / Author Signature block (covered by CRC-32)
+  if (hasMetadata) {
+    const metaOffset =
+      solarTableOffset + yearCount * TCCD_SOLAR_TERM_ENTRY_SIZE;
+    view.setUint16(metaOffset, metaBytes.length, true);
+    buffer.set(metaBytes, metaOffset + 2);
+  }
+
+  // 6. Footer: CRC-32 over all preceding bytes (including metadata)
   const checksum = crc32(buffer, totalBytes - TCCD_FOOTER_SIZE);
   view.setUint32(totalBytes - TCCD_FOOTER_SIZE, checksum, true);
 

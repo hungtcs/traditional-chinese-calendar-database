@@ -14,6 +14,7 @@ extern "C" {
 #endif
 
 #define TCCD_FORMAT_VERSION 1u
+#define TCCD_FLAG_HAS_METADATA 0x01u
 #define TCCD_HEADER_SIZE 36u
 #define TCCD_FOOTER_SIZE 4u
 #define TCCD_LUNAR_ENTRY_SIZE 3u
@@ -73,6 +74,8 @@ typedef struct tccd_db {
   uint16_t end_year;
   uint16_t year_count;
   uint32_t crc32;
+  size_t metadata_offset;
+  uint16_t metadata_size;
   uint8_t pre_month;
   uint8_t pre_day;
   bool pre_is_leap;
@@ -94,6 +97,19 @@ uint32_t tccd_crc32(const uint8_t *data, size_t size);
  * On AVR, define TCCD_USE_PROGMEM before compiling tccd.c to read directly from Flash.
  */
 tccd_status tccd_init(tccd_db *db, const uint8_t *data, size_t size);
+
+#ifndef TCCD_NO_EMBEDDED_DATA
+/**
+ * Initialize a TCCD v1 database handle using the built-in embedded calendar data.
+ */
+tccd_status tccd_init_default(tccd_db *db);
+#endif
+
+/**
+ * Return a pointer to the embedded UTF-8 metadata / author signature bytes,
+ * or NULL if the database has no metadata block.
+ */
+const uint8_t *tccd_metadata(const tccd_db *db, uint16_t *out_len);
 
 /**
  * Look up complete calendar information for a Gregorian date.

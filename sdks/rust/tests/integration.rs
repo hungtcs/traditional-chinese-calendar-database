@@ -13,11 +13,26 @@ fn test_crc32_and_validation() {
     assert_eq!(crc32(b"123456789"), 0xcbf4_3926);
 
     let bin = fs::read(repo_root().join("data/dist/calendar.bin")).unwrap();
-    assert_eq!(bin.len(), 1840);
+    assert_eq!(bin.len(), 1930);
     let db = Database::from_bytes(&bin).unwrap();
     assert_eq!(db.start_year(), 1901);
     assert_eq!(db.end_year(), 2100);
-    assert_eq!(db.crc32(), 0x6d63_2e51);
+    assert_eq!(db.crc32(), 0xde5c_52f0);
+    assert!(db.metadata().contains("Author: hungtcs"));
+
+    // Built-in embedded database
+    let builtin = Database::builtin().unwrap();
+    assert_eq!(builtin.crc32(), db.crc32());
+    assert_eq!(builtin.metadata(), db.metadata());
+
+    // Tampering with metadata must fail CRC-32
+    let mut bad_meta = bin.clone();
+    let meta_idx = bad_meta.len() - 8;
+    bad_meta[meta_idx] ^= 0x01;
+    assert!(matches!(
+        Database::from_bytes(&bad_meta),
+        Err(Error::CrcMismatch { .. })
+    ));
 
     let mut bad = bin.clone();
     bad[100] ^= 0xff;

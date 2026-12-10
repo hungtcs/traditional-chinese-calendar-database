@@ -1,3 +1,4 @@
+from ._data import CALENDAR_DATA
 from .constants import (
     EARTHLY_BRANCHES,
     HEAVENLY_STEMS,
@@ -23,6 +24,7 @@ from .database import (
 )
 
 __all__ = [
+    "CALENDAR_DATA",
     "CalendarDatabase",
     "CalendarDate",
     "LunarDate",

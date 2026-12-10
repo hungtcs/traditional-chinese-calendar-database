@@ -65,6 +65,8 @@ export declare function getSolarTermName(index: SolarTermIndex, locale?: Locale)
 export declare function getWeekdayName(weekday: Weekday): string;
 export declare function getLunarMonthName(month: number, locale?: Locale): string;
 export declare function formatLunarDate(lunar: LunarDate, locale?: Locale): string;
+/** Built-in TCCD v1 calendar binary data (1901-2100, 1930 bytes). */
+export declare const CALENDAR_DATA: Uint8Array;
 /**
  * Zero-dependency universal reader for TCCD v1 compact binary calendar data.
  * Works identically in browsers, Node.js, Deno, Bun, and edge runtimes.
@@ -72,6 +74,7 @@ export declare function formatLunarDate(lunar: LunarDate, locale?: Locale): stri
 export declare class CalendarDatabase {
   readonly range: CalendarRange;
   readonly crc32: number;
+  readonly metadata: string;
   private readonly bytes;
   private readonly startYear;
   private readonly endYear;
@@ -83,6 +86,11 @@ export declare class CalendarDatabase {
   private readonly minUtcMs;
   private readonly maxUtcMs;
   private constructor();
+  private static defaultInstance;
+  /**
+   * Open the built-in TCCD v1 calendar database embedded in this SDK (1901-2100).
+   */
+  static default(): CalendarDatabase;
   /**
    * Create a CalendarDatabase from raw TCCD v1 bytes (Uint8Array or ArrayBuffer).
    */

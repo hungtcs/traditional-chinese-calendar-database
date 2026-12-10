@@ -99,6 +99,7 @@ export const vectorsCommand = defineCommand({
         crc32: `0x${reader.header.crc32.toString(16).padStart(8, "0")}`,
         startYear: reader.header.startYear,
         endYear: reader.header.endYear,
+        metadata: reader.header.metadata,
       },
       dates,
       solarTermsByYear,

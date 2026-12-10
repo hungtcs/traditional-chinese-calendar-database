@@ -1,10 +1,10 @@
 # TCCD TypeScript / JavaScript SDK
 
-零运行时依赖的通用中国农历与二十四节气查询库，基于 **1,840 字节** 的 [TCCD v1](../../spec/binary-format.md) 二进制数据（1901–2100），支持 **浏览器、Node.js、Deno、Bun 与 Edge Workers**。
+零运行时依赖、开箱即用的中国农历与二十四节气查询库，内置 **1.9 KB** [TCCD v1](../../spec/binary-format.md) 二进制数据库（1901–2100，含作者签名与 CRC-32 校验），支持 **浏览器、Node.js、Deno、Bun 与 Edge Workers**。
 
 ## 特性
 
-- **极致轻量**：浏览器 IIFE 产物约 3.6 KB（gzip），配合 1.8 KB 二进制文件合计仅 ~5 KB。
+- **开箱即用 & 极致轻量**：内置 200 年完整数据，浏览器 IIFE 产物（含内置数据库）gzip 仅约 **5.1 KB**，无需额外下载或部署 `calendar.bin`。
 - **零依赖原地位运算**：无需 `pako` / `zlib`，O(1) 随机查询公历 ↔ 农历与二十四节气。
 - **简繁双语支持**：内置 `zh-Hans`（冬月/腊月）与 `zh-Hant`（冬月/臘月）格式化常量与工具函数。
 - **多格式产物**：由 `tsdown` 打包输出 ESM（`dist/index.js`）、CJS（`dist/index.cjs`）与浏览器 IIFE（`dist/index.iife.js`，挂载 `window.ChineseCalendar`）。
@@ -23,12 +23,13 @@ import {
   getZodiac,
 } from "traditional-chinese-calendar-database";
 
-// 浏览器端加载
-const db = await CalendarDatabase.load("/calendar.bin");
+// 直接使用内置数据库（无需下载 calendar.bin）
+const db = CalendarDatabase.default();
+console.log(db.metadata); // Author: hungtcs | https://github.com/hungtcs/traditional-chinese-calendar-database | MIT
 
-// Node 端从本地文件加载
-// import { readFile } from "node:fs/promises";
-// const db = CalendarDatabase.fromBytes(await readFile("data/dist/calendar.bin"));
+// 如需加载自定义二进制文件，也支持：
+// const db = await CalendarDatabase.load("/calendar.bin");
+// const db = CalendarDatabase.fromBytes(bytes);
 
 // 公历 -> 农历 & 节气
 const day = db.fromGregorian(2025, 7, 25);
@@ -49,13 +50,12 @@ console.log(getSolarTermName(terms[0].index, "zh-Hans"), terms[0].date); // 小�
 ```html
 <script src="./dist/index.iife.js"></script>
 <script>
-  ChineseCalendar.CalendarDatabase.load("./calendar.bin").then((db) => {
-    const today = db.fromDate(new Date());
-    console.log(
-      today.date,
-      ChineseCalendar.formatLunarDate(today.lunar, "zh-Hans"),
-    );
-  });
+  const db = ChineseCalendar.CalendarDatabase.default();
+  const today = db.fromDate(new Date());
+  console.log(
+    today.date,
+    ChineseCalendar.formatLunarDate(today.lunar, "zh-Hans"),
+  );
 </script>
 ```
 

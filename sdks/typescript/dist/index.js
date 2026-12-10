@@ -209,6 +209,30 @@ function formatLunarDate(lunar, locale = "zh-Hant") {
 	const dayName = LUNAR_DAY_NAMES[lunar.day - 1];
 	return `${getStemBranch(lunar.year)}年${leapPrefix}${monthName}${dayName}`;
 }
+// src/data.ts
+const CALENDAR_DATA_BASE64 = "VENDRAEBbQfIAGsJBBMDEgQTBBMEFAQUBhYGFgYWBxYGFQYVIHU6UOokpWQRsGQ0sKkcZFUJoFYukLUYInUDIHUoVrITULI4sKQgtUoL0CowsFYakrYEkNoqJ9kXIOk8UNIk1aQPYKU0YCseVFsHQG0ukOoYIukFIOkoZtISsFI2cKUgZSsLoLUwQG0ck+wGkHQqN2kVMKk6sFIktqUM0KoyoFYeVLUJQLoukLQYMqkDUKko11IRYFM20KogpVoNIFswUNoao9QHoNQsWKkUcKk4YFUkVqsOUK0yIG0eVOoIUOouoGQYc8kAsKkmp1UToFY2kLYgJXUNILUyULIatGQFsKQquEoV0Co40FYilrYOkNo0INkeVNIJUNIu2qQZYKU8YCsmVlsQUG02kOogJekNIOkyYNIcY6UEcKUoaE0VoDU6UG0ilWwPkHQ0MGketFIHsFIssKUWolUDoFYmV7URQLo4kLQiNakLUKkw0FIa1KoEUKsoqVoVIF06UNokptQPoNQ0UMke5FIJYFUsUKsWIlsDIG0oVuoQUHI2sGQgdckKsMouoFUaY60EkLYqK3UVILU6ULIktqQPsKQysEoctVUG0FosoLYWIrUDINkoV9ITUNI2UKUg1UoLYEswUFsYo9oEkOwqKOkXIOk6YNIkZqUOcKUyYFUcVG0GUHUskHQYM+kAMGkmt1IRsFI2sKUepVULoFYwULYapHQFoLQqWKkVUKk60FIi1qoMUKsyoFoeVLoGUNosoNQYU8kDYMkm55QRYFU2UKsgJVsLIG0wUOoapOQGsGgoeMkSsEo4sFUiZq0MoLYyIHUeVHIJULQssKgWskkBsEomWpqqpqpqaqq6qqqqqq+7uquqq1qmZaZaWpqqpqpqaqqqqqqqqq+7uquqq1qmZaZaWpqqpqpqaqqqqqqqqq+7uquqq1qmZaZaVpqqpqpqWpqqqqqqqq66qquqqlqmZZZWVpqmpqZaWpqqqqpqqq66qquqqlqmZZZWVlqmpqZaWpqqqqpqaqq6qquqqlqmZZZWVlqmpqZaWpqqpqpqaqq6qqqqqlpmZVZVVlqmZaZaWpqqpqpqaqq6qqqqqlpmZVZVVlqmZaZaWpqqpqpqaqqqqqqqqlpmZVZVVlqmZaZaWpqqpqpqaqqqqqqqqlpmZVZVVlqmZaZaWpqqpqpqaqqqqqqqqlplZVZVVlqmZZZWVpqqpqZqWpqqqqqqqlllVVZVVVqmZZZWVlqmpqZqWpqqqqqqqlllVVZVVVqmZZZWVlqmpqZaWpqqpqpqqlVlVVZVVVqmZZZWVlqmZaZaWpqqpqpqalVlVVVVVVpmZVZVVlqmZaZaWpqqpqpqalVlVVVVVVpmZVZVVlqmZaZaWpqqpqpqalVVVVVVVVpmZVZVVlqmZaZaWpqqpqpqalVVVVVVVVplZVZVVlqmZaZaWpqqpqZqakVVVVVVVVplVVZVVlqmZZZaWpqmpqZqakVVVVVVVVplVVZVVlqmZZZWVlqmpqZqWkVVUVVVVVllVVZVVVqmZZZWVlqmpaZaWkVVUVUVVVVlVVVVVVpmZZZWVlqmZaZaWkVVUVUVFVVlVVVVVVpmZVZVVlqmZaZaWkVVUVUVFVVVVVVVVVpmZVZVVlqmZaZaWkVVUVUVFVVVVVVVVVpmZVZVVlqmZaZaWkVVUVUVFVVVVVVVVVplVVZVVlqmZaZaWkVVUVEVFUVVVVVVVVplVVZVVlqmZZZaWkVRUVEVFUVVUVVVVVplVVZVVlqmZZZWVgVRUVEVBUVVUVVVVVllVVZVVVpmZZZWVgVREFEVBUVVUVUVVVVlVVVVVVpmZZZWVgVREFEFBUVVUVUVFVVVVVVVVVpmZVZVVgVREFEFBUVVUVUVFVVVVVVVVVpmZVZVVgVREFEFBUVVUVUVFVVVVVVVVVplVVZVVgVREFEFBUVVUVUVFVVVVVVVVVplVVZVVgVREFEFBUVRUVEVFUVVVVVVVVplVVZVVgVREEEFBQVRUVEVFUVVUVVVVVplVVZVVgUREEEBAQVREFEVBUVVUVVVVVVlVVVVVQUREEEBAQVREFEVBUVVUVVVVVVVVVVVVQUREEEBAQVREFEFBUVVUVUVVVVVVVVVVQUREAEAAQVREFEFBUVVUVUVFVVVVVVVVQUREAEAAQVREFEFBUVVUVUVFVVVVVVVVQUQAAEAAQVREFEFBUVRUVEVFVVVVVVVVQUQAAEAAQVREEEFBUVRUVEVFUVVUVVVVQUQAAEAAQVREEEFBQVRUFEVFUVVUVVVVQUQAAEAAQUREEEBBQVREFEVBUVVUVVVVQAQAAAAAAUREEEBAQVREFEVBUVVUVVVVQAAAAAAAAUREEEBAQVREFEFBUVVUVUVVQAAAAAAAAUREAEAAQVREFEFBUVVUVUVFQAAAAAAAAURAAEAAQVREFEFBUVVUVUVFVVVVVVVWABBdXRob3I6IGh1bmd0Y3MgfCBodHRwczovL2dpdGh1Yi5jb20vaHVuZ3Rjcy90cmFkaXRpb25hbC1jaGluZXNlLWNhbGVuZGFyLWRhdGFiYXNlIHwgTUlU8FJc3g==";
+function decodeBase64(b64) {
+	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	let pad = 0;
+	if (b64.endsWith("==")) pad = 2;
+	else if (b64.endsWith("=")) pad = 1;
+	const outLen = (b64.length * 3 >> 2) - pad;
+	const out = new Uint8Array(outLen);
+	let o = 0;
+	for (let i = 0; i < b64.length; i += 4) {
+		const c0 = alphabet.indexOf(b64[i]);
+		const c1 = alphabet.indexOf(b64[i + 1]);
+		const c2 = b64[i + 2] === "=" ? 0 : alphabet.indexOf(b64[i + 2]);
+		const c3 = b64[i + 3] === "=" ? 0 : alphabet.indexOf(b64[i + 3]);
+		const triple = c0 << 18 | c1 << 12 | c2 << 6 | c3;
+		if (o < outLen) out[o++] = triple >>> 16 & 255;
+		if (o < outLen) out[o++] = triple >>> 8 & 255;
+		if (o < outLen) out[o++] = triple & 255;
+	}
+	return out;
+}
+/** Built-in TCCD v1 calendar binary data (1901-2100, 1930 bytes). */
+const CALENDAR_DATA = decodeBase64(CALENDAR_DATA_BASE64);
 // src/crc32.ts
 const CRC32_TABLE = /* @__PURE__ */ new Uint32Array(256);
 for (let i = 0; i < 256; i++) {
@@ -224,6 +248,7 @@ function crc32(data, length = data.length) {
 // src/database.ts
 const TCCD_MAGIC = "TCCD";
 const TCCD_VERSION = 1;
+const FLAG_HAS_METADATA = 1;
 const HEADER_SIZE = 36;
 const FOOTER_SIZE = 4;
 const LUNAR_ENTRY_SIZE = 3;
@@ -250,6 +275,7 @@ function utcMsToGregorian(utcMs) {
 var CalendarDatabase = class CalendarDatabase {
 	range;
 	crc32;
+	metadata;
 	bytes;
 	startYear;
 	endYear;
@@ -268,12 +294,20 @@ var CalendarDatabase = class CalendarDatabase {
 		const version = view.getUint8(4);
 		if (version !== TCCD_VERSION) throw new Error(`Unsupported TCCD version ${version}, expected ${TCCD_VERSION}`);
 		const flags = view.getUint8(5);
-		if (flags !== 0) throw new Error(`Unsupported TCCD flags 0x${flags.toString(16)}`);
+		if ((flags & -2) !== 0) throw new Error(`Unsupported TCCD flags 0x${flags.toString(16)}`);
 		const startYear = view.getUint16(6, true);
 		const yearCount = view.getUint16(8, true);
 		if (yearCount < 1) throw new Error(`Invalid TCCD yearCount: ${yearCount}`);
-		const expectedLength = HEADER_SIZE + yearCount * 9 + FOOTER_SIZE;
-		if (bytes.length !== expectedLength) throw new Error(`Invalid TCCD file length ${bytes.length}, expected ${expectedLength}`);
+		const metaOffset = HEADER_SIZE + yearCount * 9;
+		let metadata = "";
+		let expectedLength = metaOffset + FOOTER_SIZE;
+		if ((flags & FLAG_HAS_METADATA) !== 0) {
+			if (bytes.length < metaOffset + 2 + FOOTER_SIZE) throw new Error(`Invalid TCCD buffer: too short (${bytes.length} bytes) for metadata header`);
+			const metaLen = view.getUint16(metaOffset, true);
+			expectedLength = metaOffset + 2 + metaLen + FOOTER_SIZE;
+			if (bytes.length !== expectedLength) throw new Error(`Invalid TCCD file length ${bytes.length}, expected ${expectedLength}`);
+			metadata = new TextDecoder().decode(bytes.subarray(metaOffset + 2, metaOffset + 2 + metaLen));
+		} else if (bytes.length !== expectedLength) throw new Error(`Invalid TCCD file length ${bytes.length}, expected ${expectedLength}`);
 		const storedCrc = view.getUint32(bytes.length - FOOTER_SIZE, true);
 		const computedCrc = crc32(bytes, bytes.length - FOOTER_SIZE);
 		if (storedCrc !== computedCrc) throw new Error(`TCCD CRC-32 mismatch: stored 0x${storedCrc.toString(16)}, computed 0x${computedCrc.toString(16)}`);
@@ -293,6 +327,7 @@ var CalendarDatabase = class CalendarDatabase {
 		this.lunarTableOffset = HEADER_SIZE;
 		this.solarTableOffset = HEADER_SIZE + yearCount * LUNAR_ENTRY_SIZE;
 		this.crc32 = storedCrc;
+		this.metadata = metadata;
 		this.minUtcMs = Date.UTC(this.startYear, 0, 1);
 		this.maxUtcMs = Date.UTC(this.endYear, 11, 31);
 		this.range = {
@@ -301,6 +336,14 @@ var CalendarDatabase = class CalendarDatabase {
 			startDate: `${this.startYear}-01-01`,
 			endDate: `${this.endYear}-12-31`
 		};
+	}
+	static defaultInstance = null;
+	/**
+	* Open the built-in TCCD v1 calendar database embedded in this SDK (1901-2100).
+	*/
+	static default() {
+		if (!CalendarDatabase.defaultInstance) CalendarDatabase.defaultInstance = new CalendarDatabase(CALENDAR_DATA);
+		return CalendarDatabase.defaultInstance;
 	}
 	/**
 	* Create a CalendarDatabase from raw TCCD v1 bytes (Uint8Array or ArrayBuffer).
@@ -538,6 +581,6 @@ var CalendarDatabase = class CalendarDatabase {
 		};
 	}
 };
-export { CalendarDatabase, EARTHLY_BRANCHES, HEAVENLY_STEMS, LUNAR_DAY_NAMES, LUNAR_MONTH_NAMES, SOLAR_TERM_NAMES, WEEKDAY_NAMES, ZODIACS, formatLunarDate, getCycleIndices, getLunarMonthName, getSolarTermName, getStemBranch, getWeekdayName, getZodiac };
+export { CALENDAR_DATA, CalendarDatabase, EARTHLY_BRANCHES, HEAVENLY_STEMS, LUNAR_DAY_NAMES, LUNAR_MONTH_NAMES, SOLAR_TERM_NAMES, WEEKDAY_NAMES, ZODIACS, formatLunarDate, getCycleIndices, getLunarMonthName, getSolarTermName, getStemBranch, getWeekdayName, getZodiac };
 
 //# sourceMappingURL=index.js.map

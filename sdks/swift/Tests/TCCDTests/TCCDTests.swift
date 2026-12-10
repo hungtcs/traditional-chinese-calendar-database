@@ -17,12 +17,21 @@ final class TCCDTests: XCTestCase {
 
         let binURL = Self.repoRoot.appendingPathComponent("data/dist/calendar.bin")
         let data = try Data(contentsOf: binURL)
-        XCTAssertEqual(data.count, 1840)
+        XCTAssertEqual(data.count, 1930)
 
         let db = try CalendarDatabase(data: data)
         XCTAssertEqual(db.startYear, 1901)
         XCTAssertEqual(db.endYear, 2100)
-        XCTAssertEqual(db.crc32, 0x6d63_2e51)
+        XCTAssertEqual(db.crc32, 0xde5c_52f0)
+        XCTAssertTrue(db.metadata.contains("Author: hungtcs"))
+
+        let builtin = try CalendarDatabase.default()
+        XCTAssertEqual(builtin.crc32, db.crc32)
+        XCTAssertEqual(builtin.metadata, db.metadata)
+
+        var badMeta = [UInt8](data)
+        badMeta[badMeta.count - 8] ^= 0x01
+        XCTAssertThrowsError(try CalendarDatabase(bytes: badMeta))
 
         var bad = [UInt8](data)
         bad[100] ^= 0xff

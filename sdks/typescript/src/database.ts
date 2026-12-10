@@ -1,5 +1,6 @@
 import { getCycleIndices } from "./constants.js";
 import { crc32 } from "./crc32.js";
+import { CALENDAR_DATA } from "./data.js";
 import type {
   CalendarDate,
   CalendarRange,
@@ -13,6 +14,7 @@ import type {
 
 const TCCD_MAGIC = "TCCD";
 const TCCD_VERSION = 1;
+const FLAG_HAS_METADATA = 0x01;
 const HEADER_SIZE = 36;
 const FOOTER_SIZE = 4;
 const LUNAR_ENTRY_SIZE = 3;
@@ -59,6 +61,7 @@ function utcMsToGregorian(utcMs: number): GregorianDate {
 export class CalendarDatabase {
   readonly range: CalendarRange;
   readonly crc32: number;
+  readonly metadata: string;
 
   private readonly bytes: Uint8Array;
   private readonly startYear: number;
@@ -97,7 +100,7 @@ export class CalendarDatabase {
     }
 
     const flags = view.getUint8(5);
-    if (flags !== 0) {
+    if ((flags & ~FLAG_HAS_METADATA) !== 0) {
       throw new Error(`Unsupported TCCD flags 0x${flags.toString(16)}`);
     }
 
@@ -107,11 +110,28 @@ export class CalendarDatabase {
       throw new Error(`Invalid TCCD yearCount: ${yearCount}`);
     }
 
-    const expectedLength =
-      HEADER_SIZE +
-      yearCount * (LUNAR_ENTRY_SIZE + SOLAR_TERM_ENTRY_SIZE) +
-      FOOTER_SIZE;
-    if (bytes.length !== expectedLength) {
+    const metaOffset =
+      HEADER_SIZE + yearCount * (LUNAR_ENTRY_SIZE + SOLAR_TERM_ENTRY_SIZE);
+    let metadata = "";
+    let expectedLength = metaOffset + FOOTER_SIZE;
+
+    if ((flags & FLAG_HAS_METADATA) !== 0) {
+      if (bytes.length < metaOffset + 2 + FOOTER_SIZE) {
+        throw new Error(
+          `Invalid TCCD buffer: too short (${bytes.length} bytes) for metadata header`,
+        );
+      }
+      const metaLen = view.getUint16(metaOffset, true);
+      expectedLength = metaOffset + 2 + metaLen + FOOTER_SIZE;
+      if (bytes.length !== expectedLength) {
+        throw new Error(
+          `Invalid TCCD file length ${bytes.length}, expected ${expectedLength}`,
+        );
+      }
+      metadata = new TextDecoder().decode(
+        bytes.subarray(metaOffset + 2, metaOffset + 2 + metaLen),
+      );
+    } else if (bytes.length !== expectedLength) {
       throw new Error(
         `Invalid TCCD file length ${bytes.length}, expected ${expectedLength}`,
       );
@@ -142,6 +162,7 @@ export class CalendarDatabase {
     this.lunarTableOffset = HEADER_SIZE;
     this.solarTableOffset = HEADER_SIZE + yearCount * LUNAR_ENTRY_SIZE;
     this.crc32 = storedCrc;
+    this.metadata = metadata;
     this.minUtcMs = Date.UTC(this.startYear, 0, 1);
     this.maxUtcMs = Date.UTC(this.endYear, 11, 31);
     this.range = {
@@ -150,6 +171,18 @@ export class CalendarDatabase {
       startDate: `${this.startYear}-01-01`,
       endDate: `${this.endYear}-12-31`,
     };
+  }
+
+  private static defaultInstance: CalendarDatabase | null = null;
+
+  /**
+   * Open the built-in TCCD v1 calendar database embedded in this SDK (1901-2100).
+   */
+  static default(): CalendarDatabase {
+    if (!CalendarDatabase.defaultInstance) {
+      CalendarDatabase.defaultInstance = new CalendarDatabase(CALENDAR_DATA);
+    }
+    return CalendarDatabase.defaultInstance;
   }
 
   /**

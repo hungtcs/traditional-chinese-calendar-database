@@ -27,6 +27,11 @@ void main() {
     '0x${db.crc32.toRadixString(16).padLeft(8, '0')}' == binMeta['crc32'],
     'crc32',
   );
+  expect(db.metadata.contains('Author: hungtcs'), 'metadata');
+
+  final builtin = CalendarDatabase.openDefault();
+  expect(builtin.crc32 == db.crc32, 'default crc32');
+  expect(builtin.metadata == db.metadata, 'default metadata');
 
   // Corruption check
   final bad = Uint8List.fromList(raw);

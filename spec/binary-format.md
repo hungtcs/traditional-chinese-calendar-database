@@ -23,14 +23,19 @@
 
 ## 2. 文件总体布局
 
-文件由 4 个连续区块组成，无额外填充字节：
+文件由 4 个核心区块组成，可选在节气表后、Footer 前附加 **Metadata 区块**（由 `flags` 的 `bit 0` 控制）：
 
 ```text
+// 无 Metadata（flags & 0x01 == 0）
 totalBytes = 36 + (yearCount * 3) + (yearCount * 6) + 4
            = 40 + yearCount * 9
+
+// 含 Metadata（flags & 0x01 != 0）
+totalBytes = 36 + (yearCount * 9) + (2 + metaLen) + 4
+           = 42 + yearCount * 9 + metaLen
 ```
 
-标准 200 年数据集（`1901..2100`，`yearCount = 200`）总长度为 **`40 + 200 × 9 = 1,840` 字节**：
+标准 200 年数据集（`1901..2100`，`yearCount = 200`）核心数据部分为 `1,840` 字节；附加作者元数据后约 `1.9 KB`：
 
 ```text
 字节偏移               长度（字节）       区块说明
@@ -38,7 +43,8 @@ totalBytes = 36 + (yearCount * 3) + (yearCount * 6) + 4
 0x0000 (0)            36                Header（文件头 + 24 节气基准日表）
 0x0024 (36)           yearCount * 3     Lunar Years Table（农历年表，200年 = 600B）
 36 + yearCount * 3    yearCount * 6     Solar Terms Table（节气表，200年 = 1,200B）
-36 + yearCount * 9    4                 Footer（IEEE CRC-32 校验和）
+36 + yearCount * 9    2 + metaLen       [可选，当 flags & 0x01 != 0] Metadata（uint16 LE 长度 + UTF-8 元数据/作者签名）
+end - 4               4                 Footer（IEEE CRC-32 校验和，覆盖 [0 .. end - 4) 全部字节含 Metadata）
 ```
 
 ---
@@ -49,7 +55,7 @@ totalBytes = 36 + (yearCount * 3) + (yearCount * 6) + 4
 | ---- | ---- | ----------- | ------------------- | ------------------------------------------------------------------- |
 | `0`  | `4`  | ASCII       | `magic`             | 固定魔数 `"TCCD"`（十六进制：`54 43 43 44`）                        |
 | `4`  | `1`  | `uint8`     | `version`           | 格式版本号：当前为 `1`（`0x01`）                                    |
-| `5`  | `1`  | `uint8`     | `flags`             | 标志位（保留），v1 中必须为 `0x00`                                  |
+| `5`  | `1`  | `uint8`     | `flags`             | 标志位：`bit 0 (0x01)` = 含尾部 Metadata/作者签名块；`bit 1..7` 保留，必须为 `0` |
 | `6`  | `2`  | `uint16 LE` | `startYear`         | 覆盖的起始公历年（含），如 `1901`（`6d 07`）                        |
 | `8`  | `2`  | `uint16 LE` | `yearCount`         | 覆盖的连续公历年数（`>= 1`），如 `200`（`c8 00`）                   |
 | `10` | `2`  | `uint16 LE` | `preStartLunar`     | `startYear-01-01`（首年春节前）所处上一农历年的尾部状态（见 3.1）   |

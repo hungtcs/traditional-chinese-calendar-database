@@ -1,5 +1,9 @@
 #include "tccd.h"
 
+#ifndef TCCD_NO_EMBEDDED_DATA
+#include "tccd_data.h"
+#endif
+
 #if defined(__AVR__) && defined(TCCD_USE_PROGMEM)
 #include <avr/pgmspace.h>
 #define TCCD_READ_U8(ptr, idx) ((uint8_t)pgm_read_byte((ptr) + (idx)))
@@ -196,7 +200,8 @@ tccd_status tccd_init(tccd_db *db, const uint8_t *data, size_t size) {
   if (TCCD_READ_U8(data, 4u) != TCCD_FORMAT_VERSION) {
     return TCCD_ERR_BAD_VERSION;
   }
-  if (TCCD_READ_U8(data, 5u) != 0u) {
+  uint8_t flags = TCCD_READ_U8(data, 5u);
+  if ((flags & (uint8_t)(~TCCD_FLAG_HAS_METADATA)) != 0u) {
     return TCCD_ERR_BAD_FLAGS;
   }
 
@@ -206,11 +211,20 @@ tccd_status tccd_init(tccd_db *db, const uint8_t *data, size_t size) {
     return TCCD_ERR_BAD_SIZE;
   }
 
-  size_t expected_size =
+  size_t meta_offset =
       (size_t)TCCD_HEADER_SIZE +
       (size_t)year_count *
-          (size_t)(TCCD_LUNAR_ENTRY_SIZE + TCCD_SOLAR_TERM_ENTRY_SIZE) +
-      (size_t)TCCD_FOOTER_SIZE;
+          (size_t)(TCCD_LUNAR_ENTRY_SIZE + TCCD_SOLAR_TERM_ENTRY_SIZE);
+  uint16_t meta_len = 0u;
+  size_t expected_size = meta_offset + (size_t)TCCD_FOOTER_SIZE;
+
+  if ((flags & TCCD_FLAG_HAS_METADATA) != 0u) {
+    if (size < meta_offset + 2u + (size_t)TCCD_FOOTER_SIZE) {
+      return TCCD_ERR_BAD_SIZE;
+    }
+    meta_len = read_u16_le(data, meta_offset);
+    expected_size = meta_offset + 2u + (size_t)meta_len + (size_t)TCCD_FOOTER_SIZE;
+  }
   if (size != expected_size) {
     return TCCD_ERR_BAD_SIZE;
   }
@@ -229,6 +243,8 @@ tccd_status tccd_init(tccd_db *db, const uint8_t *data, size_t size) {
   db->year_count = year_count;
   db->end_year = (uint16_t)(start_year + year_count - 1u);
   db->crc32 = stored_crc;
+  db->metadata_offset = (flags & TCCD_FLAG_HAS_METADATA) ? (meta_offset + 2u) : 0u;
+  db->metadata_size = meta_len;
   db->pre_month = (uint8_t)(pre_raw & 0x0fu);
   db->pre_is_leap = ((pre_raw >> 4) & 1u) != 0u;
   db->pre_day = (uint8_t)((pre_raw >> 5) & 0x1fu);
@@ -243,6 +259,25 @@ tccd_status tccd_init(tccd_db *db, const uint8_t *data, size_t size) {
   db->max_epoch_day = days_from_civil((int32_t)db->end_year, 12u, 31u);
 
   return TCCD_OK;
+}
+
+#ifndef TCCD_NO_EMBEDDED_DATA
+tccd_status tccd_init_default(tccd_db *db) {
+  return tccd_init(db, TCCD_CALENDAR_DATA, TCCD_CALENDAR_DATA_SIZE);
+}
+#endif
+
+const uint8_t *tccd_metadata(const tccd_db *db, uint16_t *out_len) {
+  if (out_len != NULL) {
+    *out_len = 0u;
+  }
+  if (db == NULL || db->data == NULL || db->metadata_size == 0u) {
+    return NULL;
+  }
+  if (out_len != NULL) {
+    *out_len = db->metadata_size;
+  }
+  return db->data + db->metadata_offset;
 }
 
 tccd_status tccd_from_gregorian(
